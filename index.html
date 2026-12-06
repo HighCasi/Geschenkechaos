@@ -1,11 +1,25 @@
-html
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b132b" />
   <title>Gabi &amp; Janas Weihnachts-Chaos</title>
   <style>
+    :root {
+      --bg-deep: #090d1e;
+      --bg-mid: #161d3a;
+      --glass: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --gold: #ffd166;
+      --red: #ff4769;
+      --green: #06d6a0;
+      --cyan: #4cc9f0;
+      --pink: #f72585;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -19,73 +33,63 @@ html
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background:
-        radial-gradient(ellipse at 20% 10%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
-        radial-gradient(ellipse at 85% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 46%),
-        radial-gradient(ellipse at 50% 90%, rgba(236, 72, 153, 0.22) 0%, transparent 52%),
-        linear-gradient(170deg, #040914 0%, #0b162c 52%, #050811 100%);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #231942 0%, #0f172a 55%, #070b19 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Nordlicht-Puls & Schneefall */
-    .aurora-glow {
+    /* Nordlichter & Schnee */
+    .aurora {
       position: fixed;
       inset: -20%;
+      background:
+        radial-gradient(ellipse at 25% 20%, rgba(6, 214, 160, 0.16), transparent 50%),
+        radial-gradient(ellipse at 80% 30%, rgba(247, 37, 133, 0.16), transparent 50%),
+        radial-gradient(ellipse at 50% 85%, rgba(76, 201, 240, 0.14), transparent 55%);
       pointer-events: none;
-      background: conic-gradient(from 120deg at 50% 35%, rgba(52, 211, 153, 0.12), rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.1), rgba(52, 211, 153, 0.12));
-      filter: blur(45px);
-      animation: auroraDrift 14s ease-in-out infinite alternate;
       z-index: 0;
-    }
-    @keyframes auroraDrift {
-      0% { transform: rotate(-6deg) scale(1); }
-      100% { transform: rotate(6deg) scale(1.08); }
+      animation: auroraFloat 10s ease-in-out infinite alternate;
     }
 
-    .snow-layer {
+    @keyframes auroraFloat {
+      0% { transform: scale(1) translateY(0); }
+      100% { transform: scale(1.06) translateY(-12px); }
+    }
+
+    .snow-container {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      overflow: hidden;
       z-index: 1;
+      overflow: hidden;
     }
-    .flake {
+
+    .snowflake {
       position: absolute;
       top: -20px;
-      color: rgba(224, 242, 254, 0.78);
-      text-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
-      animation: snowfall linear infinite;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 14px;
+      animation: snowFall linear infinite;
     }
-    @keyframes snowfall {
+
+    @keyframes snowFall {
       0% { transform: translateY(-20px) rotate(0deg); }
       100% { transform: translateY(105dvh) rotate(360deg); }
     }
 
-    /* Haupt-Shell */
-    .app-shell {
+    /* Hauptcontainer */
+    .app {
       position: relative;
       z-index: 2;
       width: 100%;
       max-width: 440px;
       height: 100dvh;
       margin: 0 auto;
-      padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)) 10px;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-    }
-
-    /* Screen-Shake bei Explosionen & Frechdachs-Treffern */
-    .app-shell.shake {
-      animation: screenShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-    @keyframes screenShake {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      20% { transform: translate3d(-5px, 3px, 0); }
-      40% { transform: translate3d(5px, -3px, 0); }
-      60% { transform: translate3d(-4px, -2px, 0); }
-      80% { transform: translate3d(4px, 2px, 0); }
+      gap: 6px;
     }
 
     .screen {
@@ -93,2335 +97,1381 @@ html
       width: 100%;
       height: 100%;
       flex-direction: column;
+      justify-content: space-between;
     }
+
     .screen.active {
       display: flex;
     }
 
-    /* Neon-Lichterkette */
+    /* Lichterkette */
     .garland {
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 2px 6px 4px 6px;
-      border-bottom: 1.5px solid rgba(52, 211, 153, 0.45);
-      margin-bottom: 4px;
-    }
-    .bulb {
-      width: 9px;
-      height: 13px;
-      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
-      animation: twinkle 1.1s infinite alternate;
-    }
-    .bulb:nth-child(4n+1) { background: #fb7185; box-shadow: 0 0 10px #f43f5e; animation-delay: 0s; }
-    .bulb:nth-child(4n+2) { background: #fde047; box-shadow: 0 0 10px #eab308; animation-delay: 0.25s; }
-    .bulb:nth-child(4n+3) { background: #34d399; box-shadow: 0 0 10px #10b981; animation-delay: 0.5s; }
-    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 10px #0ea5e9; animation-delay: 0.75s; }
-    @keyframes twinkle {
-      0% { opacity: 0.5; transform: scale(0.88); }
-      100% { opacity: 1; transform: scale(1.18); }
+      padding: 2px 4px;
     }
 
-    /* Glassmorphism-Panels */
-    .glass-panel {
-      background: rgba(13, 23, 42, 0.76);
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: bulbBlink 1.4s infinite alternate;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ff4769; box-shadow: 0 0 8px #ff4769; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 0 8px #ffd166; animation-delay: 0.35s; }
+    .bulb:nth-child(4n+3) { background: #06d6a0; box-shadow: 0 0 8px #06d6a0; animation-delay: 0.7s; }
+    .bulb:nth-child(4n+4) { background: #4cc9f0; box-shadow: 0 0 8px #4cc9f0; animation-delay: 1.05s; }
+
+    @keyframes bulbBlink {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Glas-Karte */
+    .glass-card {
+      background: var(--glass);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
-    /* Moderne 3D-Neon-Buttons */
-    button.btn {
+    /* STARTBILDSCHIRM */
+    .start-content {
+      flex: 1;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      gap: 8px;
-      width: 100%;
-      min-height: 46px;
-      padding: 9px 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.3);
-      border-radius: 15px;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    }
-    button.btn:active {
-      transform: scale(0.95);
-    }
-    .btn-red {
-      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
-      color: #ffffff;
-      border-color: #fda4af;
-      box-shadow: 0 0 16px rgba(244, 63, 94, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-      color: #090d16;
-      border-color: #fef08a;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.6);
-    }
-    .btn-green {
-      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
-      color: #04130d;
-      border-color: #a7f3d0;
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
-    }
-    .btn-slate {
-      background: linear-gradient(180deg, rgba(51, 65, 85, 0.85) 0%, rgba(15, 23, 42, 0.9) 100%);
-      color: #f1f5f9;
-      border-color: rgba(148, 163, 184, 0.35);
-    }
-    .btn-icon {
-      min-height: 44px;
-      min-width: 44px;
-      width: auto;
-      padding: 6px 10px;
-      font-size: 17px;
-    }
-
-    /* MEGA-BLITZ ACTION BUTTON */
-    .btn-mega {
-      background: linear-gradient(90deg, #06b6d4, #3b82f6, #ec4899, #f59e0b);
-      background-size: 250% 250%;
-      color: #ffffff;
-      border: 2px solid #fef08a;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-      animation: megaPulse 0.85s infinite alternate, auroraFlow 2.5s linear infinite;
-    }
-    @keyframes megaPulse {
-      0% { transform: scale(0.985); box-shadow: 0 0 14px rgba(56, 189, 248, 0.75); }
-      100% { transform: scale(1.025); box-shadow: 0 0 26px rgba(250, 204, 21, 0.95); }
-    }
-    @keyframes auroraFlow {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 100% 50%; }
-    }
-
-    /* START SCREEN */
-    #screen-start {
-      justify-content: space-between;
-      padding-bottom: 6px;
-    }
-    .hero-card {
-      border-radius: 22px;
-      padding: 12px;
+      align-items: center;
       text-align: center;
-      border-color: rgba(56, 189, 248, 0.45);
+      gap: 12px;
+      padding: 8px 4px;
     }
-    .hero-badge {
-      display: inline-block;
-      background: linear-gradient(90deg, #e11d48, #db2777);
-      color: #fef08a;
-      font-size: 11px;
-      font-weight: 900;
+
+    .title-badge {
+      background: linear-gradient(90deg, #ff4769, #f72585);
       padding: 4px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(254, 240, 138, 0.7);
-      box-shadow: 0 0 12px rgba(225, 29, 72, 0.5);
-      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(247, 37, 133, 0.4);
     }
-    .hero-title {
+
+    .game-title {
       margin: 0;
-      font-size: clamp(22px, 6vw, 28px);
+      font-size: clamp(24px, 6.5vw, 31px);
       line-height: 1.12;
       font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.5);
-    }
-    .hero-title span {
-      background: linear-gradient(90deg, #fde047, #38bdf8, #34d399);
+      background: linear-gradient(135deg, #ffffff 15%, #ffd166 60%, #ff758f 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(255, 209, 102, 0.25);
     }
+
     .cast-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      width: 100%;
     }
+
     .cast-card {
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 6px 4px;
+      padding: 10px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      gap: 5px;
     }
+
     .cast-avatar {
       width: 64px;
       height: 64px;
       border-radius: 50%;
       overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      background: #1e293b;
     }
+
+    .cast-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     .cast-name {
+      font-weight: 800;
       font-size: 13px;
-      font-weight: 900;
-      margin-top: 3px;
     }
+
     .cast-role {
-      font-size: 10.5px;
-      color: #cbd5e1;
-      font-weight: 700;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
     }
+
     .rules-box {
-      border-radius: 18px;
+      width: 100%;
       padding: 10px 12px;
+      text-align: left;
       font-size: 12.5px;
-      line-height: 1.42;
+      line-height: 1.4;
       color: #e2e8f0;
     }
+
     .rules-box div {
       margin-bottom: 4px;
     }
+
     .rules-box div:last-child {
       margin-bottom: 0;
     }
-    .start-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
 
-    /* PLAY SCREEN */
-    #screen-play {
-      justify-content: space-between;
-      gap: 4px;
-    }
-    .hud-top {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr 0.85fr auto;
-      gap: 5px;
-      align-items: center;
-    }
-    .stat-pill {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 13px;
-      padding: 3px 6px;
-      text-align: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-    .stat-label {
-      font-size: 9.5px;
-      text-transform: uppercase;
-      color: #94a3b8;
-      font-weight: 800;
-    }
-    .stat-val {
-      font-size: 14.5px;
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%);
+      color: #04131a;
+      font-size: 17px;
       font-weight: 900;
-      color: #fde047;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(6, 214, 160, 0.4);
+      transition: transform 0.12s ease;
     }
 
-    /* Dual-Bars: 15s Timer + Turbo-Action-Leiste */
-    .bars-grid {
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* SPIELBILDSCHIRM */
+    .hud-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
-    .bar-box {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 11px;
-      padding: 3px 7px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+
+    .hud-box {
+      padding: 6px 4px;
+      text-align: center;
+      border-radius: 12px;
     }
-    .bar-lbl {
-      font-size: 10.5px;
+
+    .hud-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hud-val {
+      font-size: 16px;
       font-weight: 900;
-      white-space: nowrap;
+      color: #fff;
     }
+
+    .hud-val.gold { color: var(--gold); }
+    .hud-val.cyan { color: var(--cyan); }
+    .hud-val.pink { color: #ff758f; }
+
+    /* 15s Timer & Turbo-Leiste */
+    .bars-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bar-wrap {
+      padding: 5px 8px;
+      border-radius: 12px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
     .bar-track {
-      flex: 1;
-      height: 8px;
-      background: #090d16;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .timer-fill {
-      height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      transition: width 0.18s linear, background 0.2s ease;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      overflow: hidden;
     }
-    .turbo-fill {
+
+    .bar-fill {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #06b6d4, #3b82f6, #ec4899);
-      box-shadow: 0 0 8px #38bdf8;
-      transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 999px;
+      transition: width 0.2s linear, background-color 0.2s ease;
+    }
+
+    .timer-danger {
+      animation: timerPulse 0.45s infinite alternate;
+    }
+
+    @keyframes timerPulse {
+      from { box-shadow: 0 0 0 rgba(255, 71, 105, 0); }
+      to { box-shadow: 0 0 14px rgba(255, 71, 105, 0.75); }
     }
 
     /* Sprechblase */
-    .speech-bar {
+    .speech-banner {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #0f172a;
-      border: 2.5px solid #38bdf8;
-      border-radius: 15px;
-      padding: 4px 10px;
-      min-height: 44px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      padding: 6px 10px;
+      border-radius: 14px;
+      min-height: 46px;
     }
+
     .speech-avatar {
       width: 34px;
       height: 34px;
-      flex-shrink: 0;
+      min-width: 34px;
       border-radius: 50%;
       overflow: hidden;
+      border: 1.5px solid var(--gold);
+      background: #1e293b;
     }
+
+    .speech-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .speech-text-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .speech-speaker {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
     .speech-msg {
-      font-size: 13px;
-      font-weight: 900;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
       line-height: 1.2;
+      white-space: normal;
       word-break: break-word;
     }
 
-    /* 7x7 Neon-Glass Spielfeld */
-    .board-container {
+    /* Mega-Blitz Button */
+    .turbo-btn {
+      display: none;
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff4769, #ffd166, #06d6a0);
+      color: #090d1e;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      animation: turboGlow 0.7s infinite alternate;
+    }
+
+    .turbo-btn.ready {
+      display: block;
+    }
+
+    @keyframes turboGlow {
+      from { transform: scale(0.99); box-shadow: 0 0 8px rgba(255, 209, 102, 0.5); }
+      to { transform: scale(1.015); box-shadow: 0 0 18px rgba(255, 209, 102, 0.95); }
+    }
+
+    /* Spielfeld */
+    .board-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-height: 51dvh;
+      max-height: min(56dvh, 410px);
       margin: 0 auto;
-      background: rgba(11, 20, 38, 0.82);
-      backdrop-filter: blur(12px);
-      border: 2.5px solid rgba(56, 189, 248, 0.55);
+      padding: 6px;
       border-radius: 18px;
-      padding: 5px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(56, 189, 248, 0.15);
-      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .board-container.fever {
-      border-color: #fde047;
-      box-shadow: 0 0 26px rgba(250, 204, 21, 0.8), inset 0 0 20px rgba(244, 63, 94, 0.28);
+
+    .board-stage.shake {
+      animation: boardShake 0.32s ease;
     }
-    .combo-pill {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(90deg, #e11d48, #f59e0b, #10b981);
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 900;
-      padding: 2px 12px;
-      border-radius: 999px;
-      border: 1px solid #fef08a;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-      white-space: nowrap;
-      z-index: 6;
-      display: none;
-    }
-    .combo-pill.active {
-      display: block;
-      animation: popAnim 0.22s ease-out;
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
     }
 
     .board-grid {
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       grid-template-rows: repeat(7, 1fr);
-      gap: 3px;
-      width: 100%;
-      height: 100%;
+      gap: 4px;
     }
 
-    /* 3D-Spielsteine mit Glanz-Highlights */
     .tile {
       position: relative;
       width: 100%;
       height: 100%;
-      background: linear-gradient(155deg, rgba(51, 65, 85, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px;
       cursor: pointer;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.28);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background 0.14s ease;
+      overflow: hidden;
     }
+
     .tile svg {
-      width: 100%;
-      height: 100%;
+      width: 90%;
+      height: 90%;
+      display: block;
       pointer-events: none;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
     }
+
     .tile.selected {
-      border-color: #fde047;
-      background: linear-gradient(155deg, rgba(250, 204, 21, 0.42), rgba(217, 119, 6, 0.55));
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
-      animation: rubberSelect 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      z-index: 4;
+      transform: scale(1.13);
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, 0.28);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.85);
+      z-index: 3;
     }
-    @keyframes rubberSelect {
-      0% { transform: scale(1); }
-      35% { transform: scaleX(1.22) scaleY(0.82); }
-      70% { transform: scaleX(0.92) scaleY(1.16); }
-      100% { transform: scale(1.1); }
-    }
-    .tile.idle-gabi svg {
-      animation: gabiCapBob 1.35s ease-in-out infinite alternate;
-      transform-origin: 50% 85%;
-    }
-    @keyframes gabiCapBob {
-      0% { transform: rotate(-4deg) scaleY(0.97); }
-      100% { transform: rotate(4deg) scaleY(1.04); }
-    }
-    .tile.idle-jana svg {
-      animation: janaAntlerWiggle 1.15s ease-in-out infinite alternate;
-      transform-origin: 50% 85%;
-    }
-    @keyframes janaAntlerWiggle {
-      0% { transform: translateY(0) rotate(3.5deg); }
-      100% { transform: translateY(-2.5px) rotate(-4.5deg); }
-    }
-    .tile.trouble {
-      background: linear-gradient(155deg, rgba(185, 28, 28, 0.65), rgba(69, 10, 10, 0.85));
-      border-color: #f87171;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
-      animation: troubleSneerHop 0.62s cubic-bezier(0.36, 0, 0.66, -0.56) infinite alternate;
-    }
-    @keyframes troubleSneerHop {
-      0% { transform: translateY(0) scaleX(1.08) scaleY(0.92) rotate(-3.5deg); }
-      100% { transform: translateY(-3.5px) scaleX(0.94) scaleY(1.08) rotate(3.5deg); }
-    }
-    .tile.special-bolt {
-      border-color: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85), inset 0 0 8px rgba(56, 189, 248, 0.45);
-    }
-    .tile.special-nova {
-      border-color: #f472b6;
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.5), rgba(250, 204, 21, 0.45));
-      box-shadow: 0 0 14px rgba(244, 114, 182, 0.9);
-      animation: novaSpin 1.8s linear infinite;
-    }
-    @keyframes novaSpin {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
+
     .tile.pop {
-      animation: popAnim 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: tilePop 0.22s ease forwards;
     }
-    @keyframes popAnim {
-      0% { transform: scale(0.2) scaleX(1.3) scaleY(0.7); opacity: 0.25; }
-      65% { transform: scale(1.16) scaleX(0.92) scaleY(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
+
+    @keyframes tilePop {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.8; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    .tile.type-gabi {
+      background: linear-gradient(145deg, rgba(255, 209, 102, 0.22), rgba(247, 37, 133, 0.18));
+      border-color: rgba(255, 209, 102, 0.45);
+    }
+
+    .tile.type-jana {
+      background: linear-gradient(145deg, rgba(6, 214, 160, 0.22), rgba(76, 201, 240, 0.18));
+      border-color: rgba(6, 214, 160, 0.45);
+    }
+
+    .tile.type-trouble {
+      background: linear-gradient(145deg, rgba(255, 71, 105, 0.35), rgba(30, 41, 59, 0.85));
+      border-color: #ff4769;
+      animation: troubleBounce 1.1s infinite alternate;
+    }
+
+    @keyframes troubleBounce {
+      0% { transform: translateY(0) rotate(-2deg); }
+      100% { transform: translateY(-2px) rotate(2deg); }
     }
 
     .tile-badge {
       position: absolute;
-      top: 1px;
-      right: 1px;
+      bottom: 1px;
+      right: 2px;
       font-size: 9px;
       font-weight: 900;
-      padding: 0 3.5px;
-      border-radius: 6px;
-      line-height: 1.25;
+      background: rgba(9, 13, 30, 0.82);
+      color: var(--gold);
+      padding: 0 3px;
+      border-radius: 5px;
       pointer-events: none;
-      z-index: 3;
     }
-    .badge-ttl { background: #dc2626; color: #ffffff; }
-    .badge-bolt { background: #0284c7; color: #fef08a; box-shadow: 0 0 6px #38bdf8; }
-    .badge-nova { background: #db2777; color: #ffffff; box-shadow: 0 0 6px #f472b6; }
 
-    /* Effekte: Schwebende Punkte, Laserstrahlen, Schockwelle, Schneeball */
+    /* FX Layer über dem Spielfeld */
     .fx-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 10;
-      border-radius: 16px;
     }
-    .float-score {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: 16px;
-      font-weight: 900;
-      text-shadow: 0 2px 6px #000000, 0 0 10px rgba(0, 0, 0, 0.8);
-      white-space: nowrap;
-      animation: floatUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -20%) scale(0.8); }
-      100% { opacity: 0; transform: translate(-50%, -145%) scale(1.18); }
-    }
-    .laser-beam-h {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 12%;
-      transform: translateY(-50%);
-      background: linear-gradient(90deg, transparent, #38bdf8, #ffffff, #38bdf8, transparent);
-      box-shadow: 0 0 18px #38bdf8, 0 0 30px #fde047;
-      animation: laserFlash 0.32s ease-out forwards;
-    }
-    .laser-beam-v {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 12%;
-      transform: translateX(-50%);
-      background: linear-gradient(180deg, transparent, #38bdf8, #ffffff, #38bdf8, transparent);
-      box-shadow: 0 0 18px #38bdf8, 0 0 30px #fde047;
-      animation: laserFlash 0.32s ease-out forwards;
-    }
-    @keyframes laserFlash {
-      0% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1.4); }
-    }
-    .shockwave-fx {
+
+    .float-callout {
       position: absolute;
       left: 50%;
-      top: 50%;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 6px solid #fef08a;
-      box-shadow: 0 0 25px #38bdf8, inset 0 0 25px #ec4899;
-      transform: translate(-50%, -50%) scale(0.2);
-      animation: shockExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffd166, #ff4769);
+      color: #090d1e;
+      font-weight: 900;
+      font-size: 15px;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      animation: calloutFly 0.85s ease-out forwards;
     }
-    @keyframes shockExpand {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(14); }
+
+    @keyframes calloutFly {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -125%) scale(0.95); }
     }
+
     .snowball-fx {
       position: absolute;
-      width: 34px;
-      height: 34px;
-      transform: translate(-50%, -50%);
-      transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 0 10px #38bdf8);
-      z-index: 15;
-    }
-    .snowball-fx::after {
-      content: "❄️✨";
-      position: absolute;
-      left: -22px;
-      top: 6px;
-      font-size: 13px;
-      opacity: 0.85;
+      font-size: 28px;
+      animation: snowballArc 0.65s ease-in forwards;
     }
 
-    /* In-Game Cartoon Action Overlays */
-    .ingame-callout {
-      position: absolute;
-      transform: translate(-50%, -50%) scale(0.2) rotate(-12deg);
-      background: linear-gradient(135deg, #fde047 0%, #f97316 100%);
-      color: #090d16;
-      border: 2.5px solid #ffffff;
-      border-radius: 12px;
-      padding: 2px 9px;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      white-space: nowrap;
-      box-shadow: 0 4px 0 #b91c1c, 0 8px 16px rgba(0, 0, 0, 0.7);
-      z-index: 18;
-      animation: ingameComicPop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    @keyframes ingameComicPop {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(-18deg); }
-      25% { opacity: 1; transform: translate(-50%, -65%) scale(1.22) rotate(5deg); }
-      75% { opacity: 1; transform: translate(-50%, -80%) scale(1) rotate(-4deg); }
-      100% { opacity: 0; transform: translate(-50%, -115%) scale(0.85) rotate(0deg); }
+    @keyframes snowballArc {
+      0% { left: 5%; top: 85%; transform: scale(0.7) rotate(0deg); }
+      50% { left: 50%; top: 20%; transform: scale(1.35) rotate(180deg); }
+      100% { left: 82%; top: 55%; transform: scale(1.6) rotate(360deg); opacity: 0; }
     }
 
-    .cartoon-particle {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: 15px;
-      pointer-events: none;
-      z-index: 14;
-      animation: particleBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes particleBurst {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
-      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(240deg); }
-    }
-
-    .catapult-villain {
-      position: absolute;
-      width: 56px;
-      height: 56px;
-      transform: translate(-50%, -50%);
-      z-index: 19;
-      animation: villainCatapultSpin 0.85s cubic-bezier(0.32, 0, 0.67, 0) forwards;
-    }
-    @keyframes villainCatapultSpin {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(0deg); }
-      30% { opacity: 1; transform: translate(-40%, -110%) scale(1.25) rotate(180deg); }
-      100% { opacity: 0; transform: translate(40%, -480%) scale(0.35) rotate(720deg); }
-    }
-
-    .sleigh-flyover {
-      position: absolute;
-      top: 18%;
-      left: -45%;
-      width: 150px;
-      height: 62px;
-      z-index: 17;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
-      animation: sleighDash 1.65s cubic-bezier(0.25, 0.85, 0.45, 1) forwards;
-    }
-    @keyframes sleighDash {
-      0% { left: -45%; top: 24%; transform: rotate(-6deg) scale(0.9); opacity: 0; }
-      15% { opacity: 1; }
-      50% { left: 32%; top: 12%; transform: rotate(3deg) scale(1.08); }
-      85% { opacity: 1; }
-      100% { left: 112%; top: 20%; transform: rotate(-8deg) scale(0.95); opacity: 0; }
-    }
-
-    .dreamteam-banner {
-      position: absolute;
-      inset: 12% 8%;
+    /* Footer Buttons im Spiel */
+    .game-footer {
       display: flex;
+      gap: 8px;
+    }
+
+    .game-footer button {
+      flex: 1;
+      padding: 9px 8px;
+      font-size: 12.5px;
+    }
+
+    /* MODALS (Kompakt & Smartphone-optimiert) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 8, 20, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 12px;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      z-index: 17;
-      animation: dreamteamDance 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    .dreamteam-banner .dt-face {
-      width: 82px;
-      height: 82px;
-      filter: drop-shadow(0 0 16px #fde047);
-      animation: heroBounce 0.28s infinite alternate;
-    }
-    @keyframes dreamteamDance {
-      0% { opacity: 0; transform: scale(0.2) rotate(-10deg); }
-      25% { opacity: 1; transform: scale(1.12) rotate(3deg); }
-      80% { opacity: 1; transform: scale(1) rotate(-2deg); }
-      100% { opacity: 0; transform: scale(1.25) translateY(-20px); }
-    }
-    @keyframes heroBounce {
-      0% { transform: translateY(0) scale(1) rotate(-4deg); }
-      100% { transform: translateY(-10px) scale(1.06) rotate(4deg); }
     }
 
-    .heart-missile {
-      position: absolute;
-      font-size: 22px;
-      transform: translate(-50%, -50%);
-      transition: left 0.44s cubic-bezier(0.22, 1, 0.36, 1), top 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 0 8px #f43f5e);
-      z-index: 18;
+    .modal-overlay.active {
+      display: flex;
     }
 
-    .sleepy-overlay {
-      position: absolute;
-      inset: 0;
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      max-height: 90dvh;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(9, 13, 22, 0.45);
-      z-index: 18;
-      animation: sleepyFade 1.15s ease-out forwards;
-    }
-    .sleepy-villain {
-      width: 88px;
-      height: 88px;
-      animation: villainHop 0.28s infinite alternate;
-    }
-    .zzz-cloud {
-      font-size: 22px;
-      font-weight: 900;
-      color: #bae6fd;
-      text-shadow: 0 2px 8px #0284c7;
-      animation: zzzFloat 1.1s ease-out forwards;
-    }
-    @keyframes zzzFloat {
-      0% { transform: translateY(10px) scale(0.7); opacity: 0; }
-      30% { opacity: 1; }
-      100% { transform: translateY(-28px) scale(1.2); opacity: 0; }
-    }
-    @keyframes sleepyFade {
-      0% { opacity: 0; }
-      20% { opacity: 1; }
-      80% { opacity: 1; }
-      100% { opacity: 0; }
+      gap: 10px;
+      overflow-y: auto;
     }
 
-    .play-footer {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    /* =========================================================================
-       3. KOMPAKTE & ÜBERSICHTLICHE LEVEL-ZWISCHENSEQUENZ (max-width: 390px, max-height: 92dvh)
-       ========================================================================= */
-    #screen-cutscene {
-      width: 100%;
-      max-width: 390px;
-      height: auto;
-      max-height: 92dvh;
-      margin: auto;
-      justify-content: space-between;
-      gap: 8px;
-      border-radius: 20px;
-      padding: 12px;
-      border: 2px solid rgba(250, 204, 21, 0.65);
-    }
-    .cut-header {
+    /* Kompakte Zeichentrick-Zwischensequenz */
+    .cutscene-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
-    .cut-dots {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-    .cut-dot {
-      position: relative;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.28);
-      overflow: hidden;
-    }
-    .cut-dot-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      background: linear-gradient(90deg, #fde047, #f43f5e);
-      border-radius: 999px;
-    }
-    .cut-dot.done .cut-dot-fill {
-      width: 100%;
-      background: #34d399;
-    }
-    .cut-dot.active .cut-dot-fill {
-      animation: actProgress 4.2s linear forwards;
-    }
-    @keyframes actProgress {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
 
-    .cut-title {
-      margin: 0;
-      text-align: center;
-      font-size: 15px;
-      line-height: 1.25;
+    .cutscene-ep {
+      font-size: 14px;
       font-weight: 900;
-      color: #38bdf8;
+      color: var(--gold);
     }
 
-    /* Aufgeräumte, kompakte Bühne (115px Höhe) */
-    .cut-stage {
+    .cutscene-step-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .stage-box {
       position: relative;
-      height: 115px;
-      background:
-        radial-gradient(circle at 76% 50%, rgba(239, 68, 68, 0.28) 0%, transparent 52%),
-        linear-gradient(180deg, #0b132b 0%, #1e1b4b 78%, #bae6fd 78%, #e0f2fe 100%);
-      border: 2px solid rgba(250, 204, 21, 0.7);
-      border-radius: 16px;
+      height: 116px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 65%, #e2e8f0 66%, #cbd5e1 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.15fr;
-      align-items: center;
-      justify-items: center;
-      padding: 6px 8px;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      padding: 0 8px 10px;
     }
 
-    .stage-cast-slot {
+    .stage-comic-word {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      background: #ffd166;
+      color: #090d1e;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 2px solid #090d1e;
+      box-shadow: 2px 2px 0 #ff4769;
+      z-index: 4;
+      white-space: nowrap;
+      animation: comicPop 0.35s ease;
+    }
+
+    @keyframes comicPop {
+      0% { transform: translateX(-50%) scale(0.4) rotate(-10deg); }
+      70% { transform: translateX(-50%) scale(1.12) rotate(2deg); }
+      100% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+    }
+
+    .actor {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       z-index: 2;
+      transition: transform 0.25s ease;
     }
-    .stage-actor {
+
+    .actor-svg {
       width: 58px;
       height: 58px;
-      transform-origin: 50% 85%;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #1e293b;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
     }
-    .stage-trouble-hero {
-      width: 68px;
-      height: 68px;
-      transform-origin: 50% 85%;
-      filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.75));
+
+    .actor-svg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
-    .stage-name-tag {
+
+    .actor.villian .actor-svg {
+      width: 66px;
+      height: 66px;
+      border-color: #ff4769;
+      box-shadow: 0 0 14px rgba(255, 71, 105, 0.75);
+    }
+
+    .actor.anim-hop {
+      animation: actorHop 0.45s infinite alternate;
+    }
+
+    @keyframes actorHop {
+      from { transform: translateY(0) scaleY(1); }
+      to { transform: translateY(-8px) scaleY(1.06); }
+    }
+
+    .actor.anim-laugh {
+      animation: actorLaugh 0.22s infinite alternate;
+    }
+
+    @keyframes actorLaugh {
+      from { transform: rotate(-6deg) scale(1.04); }
+      to { transform: rotate(6deg) scale(1.08); }
+    }
+
+    .actor.anim-bonk {
+      animation: actorBonk 0.5s ease forwards;
+    }
+
+    @keyframes actorBonk {
+      0% { transform: rotate(0deg); }
+      40% { transform: rotate(22deg) translateY(4px); }
+      100% { transform: rotate(-14deg) translateY(8px) scale(0.9); }
+    }
+
+    .actor-tag {
       margin-top: 2px;
       font-size: 10px;
       font-weight: 900;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #f8fafc;
-    }
-    .stage-name-tag.villain {
-      background: rgba(185, 28, 28, 0.9);
-      border-color: #fca5a5;
-      color: #fef08a;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(9, 13, 30, 0.85);
+      color: #fff;
     }
 
-    /* Dezente, saubere Bühnen-Animationen */
-    .anim-duo-hop {
-      animation: duoHop 0.7s ease-in-out infinite alternate;
-    }
-    @keyframes duoHop {
-      0% { transform: translateY(0) scale(1); }
-      100% { transform: translateY(-6px) scale(1.04); }
-    }
-    .anim-duo-shock {
-      animation: duoShock 0.26s ease-in-out infinite alternate;
-    }
-    @keyframes duoShock {
-      0% { transform: translateX(-2px) rotate(-4deg); }
-      100% { transform: translateX(2px) rotate(4deg); }
-    }
-    .anim-villain-hop {
-      animation: villainHop 0.42s ease-in-out infinite alternate;
-    }
-    @keyframes villainHop {
-      0% { transform: translateY(0) rotate(-4deg); }
-      100% { transform: translateY(-7px) rotate(5deg); }
-    }
-    .anim-villain-dizzy {
-      animation: villainDizzy 0.55s ease-in-out infinite alternate;
-    }
-    @keyframes villainDizzy {
-      0% { transform: rotate(-12deg) scale(0.96); }
-      100% { transform: rotate(12deg) scale(1.03); }
-    }
-
-    /* Kompaktes Requisit in der Bühnenmitte */
-    .stage-prop-badge {
-      position: absolute;
-      top: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30px;
-      height: 30px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1.5px solid #fde047;
-      border-radius: 50%;
-      padding: 3px;
-      z-index: 3;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-    }
-    .stage-prop-badge svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Feste, gut lesbare Dialog-Box unterhalb der Bühne */
-    .cut-dialog {
-      background: rgba(255, 255, 255, 0.97);
-      color: #0f172a;
-      border: 2.5px solid #38bdf8;
-      border-radius: 14px;
-      padding: 8px 11px;
-      min-height: 66px;
+    .cutscene-dialog {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 68px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      gap: 4px;
     }
-    .cut-speaker {
-      font-size: 11px;
+
+    .cutscene-speaker {
+      font-size: 11.5px;
       font-weight: 900;
-      color: #dc2626;
-      text-transform: uppercase;
-      margin-bottom: 2px;
+      color: var(--gold);
     }
-    .cut-line {
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1.28;
+
+    .cutscene-line {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #fff;
     }
-    .bonus-pill {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid #34d399;
-      color: #6ee7b7;
-      border-radius: 11px;
-      padding: 5px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 12.5px;
-    }
-    .cut-actions {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
+
+    .cutscene-actions {
+      display: flex;
       gap: 8px;
     }
 
-    /* GAME OVER & HIGHSCORE SCREENS */
-    #screen-gameover, #screen-highscores {
-      justify-content: space-between;
-      border-radius: 22px;
-      padding: 14px;
-      border-color: rgba(56, 189, 248, 0.5);
-    }
-    .name-input-box {
-      background: rgba(30, 41, 59, 0.85);
-      border: 2px solid #34d399;
-      border-radius: 16px;
-      padding: 10px;
-      text-align: center;
-    }
-    .name-input {
-      width: 150px;
-      height: 50px;
-      margin: 8px auto;
-      display: block;
-      text-align: center;
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 6px;
-      text-transform: uppercase;
-      background: #090d16;
-      color: #fde047;
-      border: 2px solid #38bdf8;
-      border-radius: 12px;
-      user-select: text;
-      -webkit-user-select: text;
-    }
+    /* Highscore Tabelle & 4-Buchstaben-Eingabe */
     .hs-list {
-      flex: 1;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      margin: 8px 0;
+      max-height: 48dvh;
+      overflow-y: auto;
     }
+
     .hs-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 7px 12px;
-      border-radius: 12px;
-      font-size: 14px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 13.5px;
       font-weight: 800;
     }
+
     .hs-row.top1 {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.3), rgba(56, 189, 248, 0.25));
-      border: 1px solid #fde047;
-      color: #fef08a;
+      background: linear-gradient(90deg, rgba(255, 209, 102, 0.26), rgba(255, 71, 105, 0.2));
+      border: 1px solid rgba(255, 209, 102, 0.5);
+    }
+
+    .name-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .name-input {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: rgba(9, 13, 30, 0.9);
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      outline: none;
     }
   </style>
 </head>
 <body>
-  <div class="aurora-glow"></div>
-  <div class="snow-layer" id="snow-layer"></div>
+  <div class="aurora"></div>
+  <div class="snow-container" id="snowContainer"></div>
 
-  <div class="app-shell" id="app-shell">
-    <!-- ==================== 1. STARTBILDSCHIRM ==================== -->
-    <section id="screen-start" class="screen active">
-      <div>
-        <div class="garland">
-          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        </div>
-        <div class="hero-card glass-panel">
-          <div class="hero-badge">⚡ TURBO-ACTION EDITION ⚡</div>
-          <h1 class="hero-title">Gabi &amp; Janas<br><span>Weihnachts-Chaos</span></h1>
-          <div class="cast-row">
-            <div class="cast-card">
-              <div class="cast-avatar" id="cast-gabi"></div>
-              <div class="cast-name" style="color:#fde047;">Gabi</div>
-              <div class="cast-role">2x &amp; Laser-Blast</div>
-            </div>
-            <div class="cast-card">
-              <div class="cast-avatar" id="cast-jana"></div>
-              <div class="cast-name" style="color:#fda4af;">Jana</div>
-              <div class="cast-role">2x &amp; Laser-Blast</div>
-            </div>
-            <div class="cast-card">
-              <div class="cast-avatar" id="cast-trouble"></div>
-              <div class="cast-name" style="color:#f87171;">Frechdachs</div>
-              <div class="cast-role">-50 Pkt Falle!</div>
-            </div>
+  <div class="app">
+    <!-- STARTBILDSCHIRM -->
+    <section class="screen active" id="screenStart">
+      <div class="garland" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
+
+      <div class="start-content">
+        <div class="title-badge">🎄 Weihnachts-Action Edition</div>
+        <h1 class="game-title">Gabi &amp; Janas<br>Weihnachts-Chaos</h1>
+
+        <div class="cast-row">
+          <div class="glass-card cast-card">
+            <div class="cast-avatar" id="avatarStartGabi"></div>
+            <div class="cast-name">Gabi</div>
+            <div class="cast-role">2x Punkte &amp; Reihen-Blast</div>
+          </div>
+          <div class="glass-card cast-card">
+            <div class="cast-avatar" id="avatarStartJana"></div>
+            <div class="cast-name">Jana</div>
+            <div class="cast-role">2x Punkte &amp; Spalten-Blast</div>
+          </div>
+          <div class="glass-card cast-card">
+            <div class="cast-avatar" id="avatarStartTrouble"></div>
+            <div class="cast-name">Frechdachs</div>
+            <div class="cast-role">-50 Pkt. Falle! Nicht tippen!</div>
           </div>
         </div>
-      </div>
 
-      <div class="rules-box glass-panel">
-        <div>⚡ <strong>4er / 5er Match:</strong> Erzeugt <strong>Blitz-Steine</strong> &amp; <strong>Supernovas</strong>!</div>
-        <div>🌟 <strong>Gabi ↔ Jana tauschen:</strong> Dreamteam-Attacke (+150 Pkt)!</div>
-        <div>🔋 <strong>100% Turbo-Leiste:</strong> Zünde den <strong>MEGA-BLITZ</strong>!</div>
-        <div>🔥 <strong>Kombos:</strong> 2x, 3x &amp; 4x FEVER-Multiplikator!</div>
-        <div>⏱️ <strong>15s Zug-Timer</strong> &amp; automatisches Mischen.</div>
-      </div>
-
-      <div class="start-actions">
-        <button type="button" class="btn btn-red" id="btn-start">🎄 JETZT SPIELEN</button>
-        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px;">
-          <button type="button" class="btn btn-gold" id="btn-open-hs">🏆 TOP 10 HIGHSCORES</button>
-          <button type="button" class="btn btn-slate btn-icon" id="btn-mute" aria-label="Ton an/aus">🔊</button>
+        <div class="glass-card rules-box">
+          <div>✨ <strong>3er-Match:</strong> Wische oder tippe zwei Steine zum Tauschen.</div>
+          <div>💖 <strong>Dreamteam:</strong> Tausche <strong>Gabi ↔ Jana</strong> für <strong>+150 Pkt.</strong> &amp; Frechdachs-Vertreibung!</div>
+          <div>⏱️ <strong>Tempo:</strong> Nach <strong>15 Sek.</strong> ohne Zug gibt es <strong>-25 Pkt.</strong></div>
         </div>
+
+        <button type="button" class="btn-primary" id="btnStartGame">🎄 JETZT SPIELEN</button>
+        <button type="button" class="btn-secondary" id="btnOpenHighscores">🏆 TOP 10 HIGHSCORES</button>
+      </div>
+
+      <div class="garland" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
       </div>
     </section>
 
-    <!-- ==================== 2. SPIELBILDSCHIRM ==================== -->
-    <section id="screen-play" class="screen">
-      <div>
-        <div class="garland">
-          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <!-- SPIELBILDSCHIRM -->
+    <section class="screen" id="screenGame">
+      <div class="hud-grid">
+        <div class="glass-card hud-box">
+          <div class="hud-label">Level</div>
+          <div class="hud-val cyan" id="hudLevel">1</div>
         </div>
-        <div class="hud-top">
-          <div class="stat-pill">
-            <div class="stat-label">Punkte</div>
-            <div class="stat-val" id="hud-score">0</div>
-          </div>
-          <div class="stat-pill">
-            <div class="stat-label" id="hud-level-lbl">Lvl 1 Ziel</div>
-            <div class="stat-val" id="hud-target">950</div>
-          </div>
-          <div class="stat-pill">
-            <div class="stat-label">Züge</div>
-            <div class="stat-val" id="hud-moves">22</div>
-          </div>
-          <button type="button" class="btn btn-slate btn-icon" id="btn-mute-play" aria-label="Ton">🔊</button>
+        <div class="glass-card hud-box">
+          <div class="hud-label">Punkte</div>
+          <div class="hud-val gold" id="hudScore">0</div>
+        </div>
+        <div class="glass-card hud-box">
+          <div class="hud-label">Ziel</div>
+          <div class="hud-val" id="hudTarget">600</div>
+        </div>
+        <div class="glass-card hud-box">
+          <div class="hud-label">Züge</div>
+          <div class="hud-val pink" id="hudMoves">22</div>
         </div>
       </div>
 
-      <!-- 15s Timer + Turbo-Leiste -->
-      <div class="bars-grid">
-        <div class="bar-box">
-          <span class="bar-lbl" id="timer-text" style="color:#4ade80;">⏱ 15s</span>
+      <div class="bars-row">
+        <div class="glass-card bar-wrap" id="timerBox">
+          <div class="bar-head">
+            <span>⏱️ Zug-Uhr</span>
+            <span id="timerLabel">15s</span>
+          </div>
           <div class="bar-track">
-            <div class="timer-fill" id="timer-fill"></div>
+            <div class="bar-fill" id="timerFill" style="width: 100%; background: #06d6a0;"></div>
           </div>
         </div>
-        <div class="bar-box">
-          <span class="bar-lbl" id="turbo-text" style="color:#38bdf8;">⚡ 0%</span>
+
+        <div class="glass-card bar-wrap">
+          <div class="bar-head">
+            <span>⚡ Turbo</span>
+            <span id="turboLabel">0%</span>
+          </div>
           <div class="bar-track">
-            <div class="turbo-fill" id="turbo-fill"></div>
+            <div class="bar-fill" id="turboFill" style="width: 0%; background: #ffd166;"></div>
           </div>
         </div>
       </div>
 
-      <!-- Mega-Blitz Button (erscheint bei 100% Turbo) -->
-      <button type="button" class="btn btn-mega" id="btn-mega-blitz" style="display:none;">
-        ⚡ MEGA-BLITZ ZÜNDEN!
-      </button>
-
-      <!-- Kurze Sprechblase -->
-      <div class="speech-bar" id="speech-bar">
-        <div class="speech-avatar" id="speech-avatar"></div>
-        <div class="speech-msg" id="speech-msg">Gabi: Vollgas im Polar-Express!</div>
-      </div>
-
-      <!-- 7x7 Spielfeld -->
-      <div class="board-container" id="board-container">
-        <div class="combo-pill" id="combo-pill">🔥 2x KOMBO!</div>
-        <div class="board-grid" id="board-grid"></div>
-        <div class="fx-layer" id="fx-layer"></div>
-      </div>
-
-      <div class="play-footer" id="play-footer">
-        <button type="button" class="btn btn-slate" id="btn-shuffle">🔀 Mischen</button>
-        <button type="button" class="btn btn-slate" id="btn-menu">🏠 Menü</button>
-      </div>
-    </section>
-
-    <!-- ==================== 3. KOMPAKTE LEVEL-ZWISCHENSEQUENZ ==================== -->
-    <section id="screen-cutscene" class="screen glass-panel">
-      <div class="cut-header">
-        <span style="color:#fde047; font-weight:900; font-size:12.5px;" id="cut-lvl-badge">🎉 LEVEL 1 GESCHAFFT!</span>
-        <span style="color:#fda4af; font-weight:900; font-size:11.5px;" id="cut-step-label">Szene 1 / 4</span>
-      </div>
-
-      <div class="cut-dots" id="cut-dots">
-        <div class="cut-dot active"><div class="cut-dot-fill"></div></div>
-        <div class="cut-dot"><div class="cut-dot-fill"></div></div>
-        <div class="cut-dot"><div class="cut-dot-fill"></div></div>
-        <div class="cut-dot"><div class="cut-dot-fill"></div></div>
-      </div>
-
-      <h2 class="cut-title" id="cut-title">🔍 Miss Marple: Mord im Glühwein-Express</h2>
-
-      <div class="cut-stage" id="cut-stage">
-        <div class="stage-prop-badge" id="stage-prop-badge"></div>
-
-        <div class="stage-cast-slot">
-          <div class="stage-actor anim-duo-hop" id="stage-gabi"></div>
-          <span class="stage-name-tag">Gabi</span>
-        </div>
-
-        <div class="stage-cast-slot">
-          <div class="stage-actor anim-duo-hop" id="stage-jana" style="animation-delay:0.2s;"></div>
-          <span class="stage-name-tag">Jana</span>
-        </div>
-
-        <div class="stage-cast-slot">
-          <div class="stage-trouble-hero anim-villain-hop" id="stage-trouble"></div>
-          <span class="stage-name-tag villain" id="trouble-cackle">😈 MUAHAHA!</span>
+      <div class="glass-card speech-banner">
+        <div class="speech-avatar" id="speechAvatar"></div>
+        <div class="speech-text-wrap">
+          <div class="speech-speaker" id="speechSpeaker">Gabi</div>
+          <div class="speech-msg" id="speechMsg">Frohes Fest! Zeigen wir es ihm!</div>
         </div>
       </div>
 
-      <div class="cut-dialog" id="cut-dialog">
-        <div class="cut-speaker" id="cut-speaker">😈 FRECHDACHS</div>
-        <div class="cut-line" id="cut-line">Muahaha! Ich habe alle Zimtsterne gegen Hundekekse getauscht!</div>
+      <button type="button" class="turbo-btn" id="btnTurbo">⚡ MEGA-BLITZ ZÜNDEN! ⚡</button>
+
+      <div class="glass-card board-stage" id="boardStage">
+        <div class="board-grid" id="boardGrid"></div>
+        <div class="fx-layer" id="fxLayer"></div>
       </div>
 
-      <div class="bonus-pill" id="cut-bonus">🎁 Restzüge-Bonus: +100 Punkte!</div>
-
-      <div class="cut-actions">
-        <button type="button" class="btn btn-red" id="btn-cut-continue">Weiter 👉 (2/4)</button>
-        <button type="button" class="btn btn-slate" id="btn-cut-skip">Überspringen ⏭</button>
-      </div>
-    </section>
-
-    <!-- ==================== 4. GAME OVER ==================== -->
-    <section id="screen-gameover" class="screen glass-panel">
-      <div style="text-align:center;">
-        <div style="width:68px; height:68px; margin:0 auto;" id="go-avatar"></div>
-        <h2 style="margin:6px 0 2px 0; font-size:22px;">Keine Züge mehr!</h2>
-        <div style="font-size:30px; font-weight:900; color:#fde047;" id="go-score">0 Pkt</div>
-      </div>
-
-      <div class="name-input-box" id="go-record-box">
-        <div style="color:#34d399; font-weight:900; font-size:14px;">🏆 TOP-10 HIGHSCORE! Dein Kürzel (max. 4):</div>
-        <input type="text" id="hs-name-input" class="name-input" maxlength="4" placeholder="GABI" autocomplete="off" />
-        <button type="button" class="btn btn-gold" id="btn-save-hs">💾 HIGHSCORE SPEICHERN</button>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" class="btn btn-red" id="btn-restart">🔄 NOCHMAL SPIELEN</button>
-        <button type="button" class="btn btn-slate" id="btn-go-hs">🏆 TOP 10 ANSEHEN</button>
+      <div class="game-footer">
+        <button type="button" class="btn-secondary" id="btnShuffleManual">🔀 Mischen</button>
+        <button type="button" class="btn-secondary" id="btnSoundToggle">🔊 Ton: An</button>
+        <button type="button" class="btn-secondary" id="btnQuitGame">🏠 Menü</button>
       </div>
     </section>
+  </div>
 
-    <!-- ==================== 5. TOP 10 HIGHSCORES ==================== -->
-    <section id="screen-highscores" class="screen glass-panel">
-      <div style="text-align:center;">
-        <h2 style="margin:2px 0; color:#fde047; font-size:22px;">🏆 WEIHNACHTS-TOP-10</h2>
-        <div style="font-size:12px; color:#cbd5e1;">Die schnellsten Polar-Champions</div>
+  <!-- MODAL: ZWISCHENSEQUENZ -->
+  <div class="modal-overlay" id="modalCutscene">
+    <div class="glass-card modal-box">
+      <div class="cutscene-header">
+        <div class="cutscene-ep" id="csTitle">Level geschafft!</div>
+        <div class="cutscene-step-pill" id="csStepBadge">Szene 1/4</div>
       </div>
 
-      <div class="hs-list" id="hs-list"></div>
+      <div class="stage-box" id="csStage">
+        <div class="stage-comic-word" id="csComicWord">HO-HO-HO!</div>
+        <div class="actor" id="csActorGabi">
+          <div class="actor-svg" id="csSvgGabi"></div>
+          <div class="actor-tag">Gabi</div>
+        </div>
+        <div class="actor villian" id="csActorTrouble">
+          <div class="actor-svg" id="csSvgTrouble"></div>
+          <div class="actor-tag">Frechdachs</div>
+        </div>
+        <div class="actor" id="csActorJana">
+          <div class="actor-svg" id="csSvgJana"></div>
+          <div class="actor-tag">Jana</div>
+        </div>
+      </div>
 
-      <button type="button" class="btn btn-gold" id="btn-hs-back">⬅ ZURÜCK</button>
-    </section>
+      <div class="cutscene-dialog">
+        <div class="cutscene-speaker" id="csSpeaker">Gabi</div>
+        <div class="cutscene-line" id="csLine">Super gespielt!</div>
+      </div>
+
+      <div class="cutscene-actions">
+        <button type="button" class="btn-secondary" id="csBtnSkip" style="flex: 1;">Überspringen ⏭</button>
+        <button type="button" class="btn-primary" id="csBtnNext" style="flex: 2; padding: 11px;">Weiter 👉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME OVER & HIGHSCORE -->
+  <div class="modal-overlay" id="modalGameOver">
+    <div class="glass-card modal-box" style="text-align: center;">
+      <div style="font-size: 22px; font-weight: 900; color: var(--gold);">🎄 Runde beendet!</div>
+      <div style="font-size: 14px; color: var(--muted);">Erreichtes Level: <strong id="goLevel" style="color:#fff;">1</strong></div>
+      <div style="font-size: 32px; font-weight: 900; color: var(--green);" id="goScore">0 Pkt.</div>
+
+      <div id="newHighscoreBox" style="display: none; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(255, 209, 102, 0.15); border: 1px solid rgba(255, 209, 102, 0.4);">
+        <div style="font-size: 13px; font-weight: 800; color: var(--gold);">🏆 Neuer Top-10-Highscore! Kürzel (max. 4 Buchstaben):</div>
+        <div class="name-input-row">
+          <input type="text" id="hsNameInput" class="name-input" maxlength="4" placeholder="GABI" autocomplete="off" />
+          <button type="button" class="btn-primary" id="btnSaveScore" style="width: auto; padding: 12px 16px;">OK</button>
+        </div>
+      </div>
+
+      <div class="hs-list" id="goHighscoreList"></div>
+
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn-secondary" id="btnGoMenu" style="flex: 1;">🏠 Menü</button>
+        <button type="button" class="btn-primary" id="btnPlayAgain" style="flex: 2; padding: 12px;">🔄 Nochmal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HIGHSCORES VOM STARTMENÜ -->
+  <div class="modal-overlay" id="modalHighscores">
+    <div class="glass-card modal-box">
+      <div style="font-size: 20px; font-weight: 900; color: var(--gold); text-align: center;">🏆 Top 10 Weihnachts-Helden</div>
+      <div class="hs-list" id="startHighscoreList"></div>
+      <button type="button" class="btn-primary" id="btnCloseHighscores" style="padding: 12px;">Schließen</button>
+    </div>
   </div>
 
   <script>
     (function () {
       "use strict";
 
-      /* =========================================================================
-         1. ABGESICHERTER LOCALSTORAGE-WRAPPER MIT TRY/CATCH
-         ========================================================================= */
-      const DEFAULT_HIGHSCORES = [
-        { name: "GABI", score: 3200 },
-        { name: "JANA", score: 2750 },
-        { name: "NOVA", score: 2100 },
-        { name: "XMAS", score: 1650 },
+      /* 100% Jekyll-sichere SVG-Grafiken (ohne doppelte geschweifte Klammern) */
+      var SVGS = {
+        gabi: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><radialGradient id="bgG" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient></defs>' +
+          '<circle cx="50" cy="50" r="48" fill="url(#bgG)"/>' +
+          '<circle cx="50" cy="24" r="15" fill="#f3d06b" stroke="#b45309" stroke-width="2"/>' +
+          '<path d="M22 88 C24 67, 76 67, 78 88 Z" fill="#5c3a21"/>' +
+          '<ellipse cx="50" cy="54" rx="22" ry="24" fill="#ffe0c8"/>' +
+          '<path d="M28 50 C28 28, 72 28, 72 50 C65 38, 35 38, 28 50 Z" fill="#f3d06b"/>' +
+          '<circle cx="42" cy="52" r="3.4" fill="#1d4ed8"/><circle cx="58" cy="52" r="3.4" fill="#1d4ed8"/>' +
+          '<circle cx="43" cy="51" r="1.2" fill="#fff"/><circle cx="59" cy="51" r="1.2" fill="#fff"/>' +
+          '<path d="M43 63 Q50 69 57 63" stroke="#be185d" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M32 34 L50 11 L68 34 Z" fill="#ef4444"/>' +
+          '<rect x="30" y="31" width="40" height="6" rx="3" fill="#ffffff"/>' +
+          '<circle cx="50" cy="10" r="4.5" fill="#ffffff"/>' +
+          '</svg>',
+
+        jana: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><radialGradient id="bgJ" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#059669"/></radialGradient></defs>' +
+          '<circle cx="50" cy="50" r="48" fill="url(#bgJ)"/>' +
+          '<path d="M35 28 L27 10 M27 18 L21 14 M65 28 L73 10 M73 18 L79 14" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>' +
+          '<circle cx="27" cy="10" r="3" fill="#fbbf24"/><circle cx="73" cy="10" r="3" fill="#fbbf24"/>' +
+          '<path d="M24 62 C20 30, 80 30, 76 62 L78 84 L22 84 Z" fill="#ea580c"/>' +
+          '<path d="M24 88 C26 68, 74 68, 76 88 Z" fill="#dc2626"/>' +
+          '<path d="M38 72 L38 88 M50 70 L50 88 M62 72 L62 88 M28 79 L72 79" stroke="#111827" stroke-width="2.5"/>' +
+          '<ellipse cx="50" cy="53" rx="21" ry="23" fill="#ffe4d1"/>' +
+          '<path d="M29 49 C32 31, 68 31, 71 49 C62 39, 38 39, 29 49 Z" fill="#f97316"/>' +
+          '<circle cx="42" cy="52" r="3.4" fill="#0284c7"/><circle cx="58" cy="52" r="3.4" fill="#0284c7"/>' +
+          '<circle cx="43" cy="51" r="1.2" fill="#fff"/><circle cx="59" cy="51" r="1.2" fill="#fff"/>' +
+          '<path d="M43 62 Q50 68 57 62" stroke="#be123c" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+          '</svg>',
+
+        trouble: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><radialGradient id="bgT" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#be123c"/></radialGradient></defs>' +
+          '<circle cx="50" cy="50" r="48" fill="url(#bgT)"/>' +
+          '<path d="M24 88 C26 68, 74 68, 76 88 Z" fill="#18181b"/>' +
+          '<ellipse cx="50" cy="55" rx="22" ry="23" fill="#fbd3b6"/>' +
+          '<path d="M29 55 C29 74, 71 74, 71 55 C67 66, 33 66, 29 55 Z" fill="#9ca3af"/>' +
+          '<path d="M27 38 C28 20, 72 20, 73 38 Z" fill="#18181b"/>' +
+          '<path d="M26 37 Q52 44 76 35" stroke="#09090b" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M36 47 L45 50 M64 47 L55 50" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<circle cx="42" cy="52" r="3" fill="#1e293b"/><circle cx="58" cy="52" r="3" fill="#1e293b"/>' +
+          '<circle cx="50" cy="57" r="4.5" fill="#ef4444"/>' +
+          '<path d="M40 64 Q50 73 60 64 Z" fill="#ffffff" stroke="#18181b" stroke-width="1.5"/>' +
+          '</svg>',
+
+        tree: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="43" y="74" width="14" height="16" rx="2" fill="#78350f"/>' +
+          '<polygon points="50,12 22,46 78,46" fill="#10b981"/>' +
+          '<polygon points="50,30 18,64 82,64" fill="#059669"/>' +
+          '<polygon points="50,48 14,80 86,80" fill="#047857"/>' +
+          '<polygon points="50,6 53,14 61,14 55,19 57,27 50,22 43,27 45,19 39,14 47,14" fill="#fbbf24"/>' +
+          '<circle cx="42" cy="42" r="4" fill="#ef4444"/><circle cx="58" cy="56" r="4" fill="#38bdf8"/><circle cx="38" cy="70" r="4" fill="#fbbf24"/>' +
+          '</svg>',
+
+        gift: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="20" y="38" width="60" height="50" rx="8" fill="#ef4444"/>' +
+          '<rect x="16" y="28" width="68" height="14" rx="5" fill="#dc2626"/>' +
+          '<rect x="44" y="28" width="12" height="60" fill="#fbbf24"/>' +
+          '<rect x="20" y="56" width="60" height="11" fill="#fbbf24"/>' +
+          '<path d="M50 28 C34 12, 22 24, 38 28 M50 28 C66 12, 78 24, 62 28" stroke="#fbbf24" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+          '</svg>',
+
+        candy: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M36 42 C36 18, 66 18, 66 40 L66 84" stroke="#ffffff" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+          '<path d="M36 42 C36 18, 66 18, 66 40 L66 84" stroke="#ef4444" stroke-width="16" stroke-dasharray="10 10" fill="none" stroke-linecap="round"/>' +
+          '</svg>',
+
+        star: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="50,10 62,36 90,40 70,60 75,88 50,74 25,88 30,60 10,40 38,36" fill="#fbbf24" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>' +
+          '<circle cx="43" cy="48" r="3" fill="#1e293b"/><circle cx="57" cy="48" r="3" fill="#1e293b"/>' +
+          '<path d="M45 57 Q50 62 55 57" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+          '</svg>',
+
+        bauble: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="42" y="12" width="16" height="10" rx="3" fill="#fbbf24"/>' +
+          '<circle cx="50" cy="56" r="34" fill="#38bdf8"/>' +
+          '<path d="M20 52 Q50 66 80 52" stroke="#ffffff" stroke-width="5" fill="none" opacity="0.85"/>' +
+          '<circle cx="38" cy="40" r="6" fill="#ffffff" opacity="0.5"/>' +
+          '</svg>'
+      };
+
+      var NORMAL_TYPES = ["gabi", "jana", "tree", "gift", "candy", "star", "bauble"];
+      var BOARD_SIZE = 7;
+      var TURN_SECONDS = 15;
+
+      var JOKES = {
+        gabi: [
+          "Miss Marple kombiniert: Glühwein-Spur!",
+          "Drei Engel für Weihnachten – volle Kraft!",
+          "Kein Zimtstern ist vor uns sicher!",
+          "Dreamteam-Modus: Gabi & Jana rocken!"
+        ],
+        jana: [
+          "Expelliarmus Plätzchenteller! 🪄",
+          "Eene meene Weihnachts-Stern, hex-hex!",
+          "Törööö! Hier fliegen die Geschenke!",
+          "Der Frechdachs kriegt gleich Schnee ab!"
+        ],
+        trouble: [
+          "Muahaha! Finger weg, sonst -50 Pkt.!",
+          "Ich hab den Glühwein ausgetrunken!",
+          "Schlafmütze! Zu langsam gezogen!",
+          "Hihi! Ich klau euch die Zimtsterne!"
+        ]
+      };
+
+      var CUTSCENES = [
+        {
+          title: "Miss Marple & der Glühwein-Dieb",
+          steps: [
+            { word: "SCHNÜFFEL!", speaker: "Gabi (Miss Marple)", line: "Aha! Krümelspuren am Tatort – hier war jemand am Keksteller!", gabi: "anim-hop", jana: "", trouble: "anim-laugh" },
+            { word: "MUAHAHA!", speaker: "Frechdachs", line: "Mich kriegt ihr nie! Und eure Rentier-Socken hab ich auch versteckt!", gabi: "", jana: "", trouble: "anim-laugh" },
+            { word: "ERTAPPT!", speaker: "Jana", line: "Schau mal Gabi: Er hat noch Puderzucker an der roten Nase!", gabi: "", jana: "anim-hop", trouble: "" },
+            { word: "PLATSCH! ❄️", speaker: "Gabi & Jana", line: "Volltreffer mit der Schneeball-Kanone! Auf ins nächste Level!", gabi: "anim-hop", jana: "anim-hop", trouble: "anim-bonk" }
+          ]
+        },
+        {
+          title: "Harry Potter & der Zimt-Zauber",
+          steps: [
+            { word: "WINGARDIUM!", speaker: "Jana", line: "Wingardium Zimtiosa! Gleich schweben die Plätzchen sicher ins Ziel!", gabi: "", jana: "anim-hop", trouble: "" },
+            { word: "HOCUS-POOP!", speaker: "Frechdachs", line: "Ich hab deinen Zauberstab gegen eine Bockwurst getauscht! Hihi!", gabi: "", jana: "", trouble: "anim-laugh" },
+            { word: "EXPELLIARMUS!", speaker: "Gabi", line: "Kein Problem – mein Ersatz-Stab funktioniert auch mit Glühwein-Power!", gabi: "anim-hop", jana: "", trouble: "" },
+            { word: "ZACK! ⚡", speaker: "Frechdachs", line: "Autsch! Meine schwarze Cap funkelt ja jetzt wie ein Weihnachtsbaum!", gabi: "anim-hop", jana: "anim-hop", trouble: "anim-bonk" }
+          ]
+        },
+        {
+          title: "Bibi Blocksberg & Benjamin Blümchen",
+          steps: [
+            { word: "HEX-HEX! 🧹", speaker: "Jana", line: "Eene meene Besenstil – der Frechdachs braucht ein Winter-Spiel!", gabi: "", jana: "anim-hop", trouble: "" },
+            { word: "STINKBOMBE!", speaker: "Frechdachs", line: "Ätsch! Ich hab Rosenkohl in den Schoko-Nikolaus gemischt!", gabi: "", jana: "", trouble: "anim-laugh" },
+            { word: "TÖRÖÖÖ! 🐘", speaker: "Gabi", line: "Benjamin Blümchen schickt eine Riesen-Sahnetorte als Verstärkung!", gabi: "anim-hop", jana: "", trouble: "" },
+            { word: "KLATSCH! 🎂", speaker: "Gabi & Jana", line: "Mitten ins Gesicht! Frohe Weihnachten, du Frechdachs!", gabi: "anim-hop", jana: "anim-hop", trouble: "anim-bonk" }
+          ]
+        },
+        {
+          title: "Drei Engel für den Weihnachtsmann",
+          steps: [
+            { word: "ENGEL-ALARM!", speaker: "Gabi", line: "Guten Morgen, Charlie! Die Geschenke-Liste ist in Gefahr!", gabi: "anim-hop", jana: "", trouble: "" },
+            { word: "SCHLITTEN-KLAU!", speaker: "Frechdachs", line: "Ich habe die Schlittenkufen mit Butter eingerieben! Rutschpartie!", gabi: "", jana: "", trouble: "anim-laugh" },
+            { word: "KARATE-KEKS!", speaker: "Jana", line: "Nicht mit uns! Doppelter Weihnachtsstern-Kick aktiviert!", gabi: "", jana: "anim-hop", trouble: "" },
+            { word: "BOING! 🚀", speaker: "Frechdachs", line: "Hilfe, ich lande direkt im weichen Schneeberg! Bis gleich!", gabi: "anim-hop", jana: "anim-hop", trouble: "anim-bonk" }
+          ]
+        }
+      ];
+
+      /* Zustand */
+      var state = {
+        board: [],
+        level: 1,
+        score: 0,
+        target: 600,
+        moves: 22,
+        turnCount: 0,
+        turbo: 0,
+        selected: null,
+        busy: false,
+        soundOn: true,
+        timerLeft: TURN_SECONDS,
+        timerInterval: null,
+        csIndex: 0,
+        csStep: 0,
+        csTimer: null
+      };
+
+      /* Sicheres Storage */
+      var memoryScores = [
+        { name: "GABI", score: 2400 },
+        { name: "JANA", score: 2150 },
+        { name: "XMAS", score: 1800 },
+        { name: "HOHO", score: 1500 },
         { name: "ZIMT", score: 1200 }
       ];
-      let memoryHighscores = DEFAULT_HIGHSCORES.slice();
-      const STORAGE_KEY = "gabi_jana_polar_action_v5";
 
-      function refreshCharacterPreviews() {
-        SVGS.GABI = getCartoonPortrait("GABI", "happy");
-        SVGS.JANA = getCartoonPortrait("JANA", "happy");
-        SVGS.TROUBLE = getCartoonPortrait("TROUBLE", "laughing");
-        if ($("cast-gabi")) $("cast-gabi").innerHTML = SVGS.GABI;
-        if ($("cast-jana")) $("cast-jana").innerHTML = SVGS.JANA;
-        if ($("cast-trouble")) $("cast-trouble").innerHTML = SVGS.TROUBLE;
-      }
-
-      function loadHighscores() {
+      function getHighscores() {
         try {
-          if (typeof window !== "undefined" && window.localStorage) {
-            const raw = window.localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed) && parsed.length > 0) {
-                memoryHighscores = parsed;
-                return parsed;
-              }
-            }
+          var raw = window.localStorage.getItem("gj_xmas_hs_v1");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
           }
-        } catch (e) {
-          // Fallback auf In-Memory-Array
-        }
-        return memoryHighscores.slice();
+        } catch (e) {}
+        return memoryScores.slice();
       }
 
-      function saveHighscore(rawName, pts) {
-        const clean = String(rawName || "GAST")
-          .toUpperCase()
-          .replace(/[^A-Z0-9ÄÖÜ]/g, "")
-          .slice(0, 4) || "GAST";
-        const list = loadHighscores();
-        list.push({ name: clean, score: Number(pts) || 0 });
-        list.sort(function (a, b) {
-          return b.score - a.score;
-        });
-        const top10 = list.slice(0, 10);
-        memoryHighscores = top10;
+      function saveHighscores(list) {
+        memoryScores = list.slice(0, 10);
         try {
-          if (typeof window !== "undefined" && window.localStorage) {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(top10));
-          }
-        } catch (e) {
-          // Sicher ignoriert
-        }
-        return top10;
+          window.localStorage.setItem("gj_xmas_hs_v1", JSON.stringify(memoryScores));
+        } catch (e) {}
       }
 
-      function qualifiesForTop10(pts) {
-        if (pts <= 0) return false;
-        const list = loadHighscores();
-        if (list.length < 10) return true;
-        return pts > list[list.length - 1].score;
+      /* Web Audio Soundeffekte */
+      var audioCtx = null;
+      function playTone(freq, type, duration, vol) {
+        if (!state.soundOn) return;
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.18));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (duration || 0.18));
+        } catch (e) {}
       }
 
-      /* =========================================================================
-         2. SYNTHETISCHE WEB-AUDIO-ACTION-SOUNDS
-         ========================================================================= */
-      const Sound = {
-        ctx: null,
-        muted: false,
-        playTone: function (freq, type, dur, delay, vol, slideTo) {
-          if (this.muted) return;
-          try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            if (!this.ctx) this.ctx = new AudioCtx();
-            if (this.ctx.state === "suspended") this.ctx.resume();
-            const now = this.ctx.currentTime + (delay || 0);
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = type || "sine";
-            osc.frequency.setValueAtTime(freq, now);
-            if (slideTo) {
-              osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-            }
-            gain.gain.setValueAtTime(vol || 0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(now + dur + 0.02);
-          } catch (e) {
-            // Audio optional
-          }
-        },
-        tap: function () {
-          this.playTone(620, "sine", 0.05, 0, 0.09);
-        },
-        match: function (combo) {
-          const base = 540 * Math.pow(1.08, Math.min(combo || 1, 6));
-          this.playTone(base, "triangle", 0.12, 0, 0.14);
-          this.playTone(base * 1.25, "triangle", 0.13, 0.05, 0.14);
-          this.playTone(1860, "sine", 0.08, 0.07, 0.07);
-        },
-        laserZisch: function () {
-          this.playTone(1900, "sawtooth", 0.22, 0, 0.15, 220);
-          this.playTone(1400, "sine", 0.18, 0.04, 0.14, 340);
-        },
-        bassExplosion: function () {
-          this.playTone(150, "sawtooth", 0.34, 0, 0.22, 36);
-          this.playTone(95, "square", 0.28, 0.03, 0.18, 30);
-          this.playTone(1200, "sawtooth", 0.25, 0.05, 0.12, 180);
-        },
-        jingleBells: function () {
-          const notes = [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659];
-          const times = [0, 0.09, 0.18, 0.29, 0.38, 0.47, 0.58, 0.68, 0.78, 0.88, 0.98];
-          for (let i = 0; i < notes.length; i++) {
-            this.playTone(notes[i], "triangle", 0.1, times[i], 0.13);
-          }
-        },
-        troubleHorn: function () {
-          this.playTone(150, "sawtooth", 0.15, 0, 0.16);
-          this.playTone(112, "sawtooth", 0.22, 0.12, 0.18);
-          this.playTone(290, "triangle", 0.08, 0.3, 0.12);
-          this.playTone(215, "triangle", 0.13, 0.39, 0.12);
-        },
-        evilCackle: function () {
-          const pitches = [340, 295, 255, 220, 185];
-          for (let i = 0; i < pitches.length; i++) {
-            this.playTone(pitches[i], "sawtooth", 0.09, i * 0.095, 0.14, pitches[i] * 0.85);
-          }
-        },
-        prankPop: function () {
-          this.playTone(320, "sine", 0.12, 0, 0.16, 880);
-          this.playTone(920, "triangle", 0.08, 0.11, 0.14, 420);
-        },
-        slapstickRimshot: function () {
-          this.playTone(130, "square", 0.06, 0, 0.14);
-          this.playTone(145, "square", 0.06, 0.07, 0.14);
-          this.playTone(165, "square", 0.08, 0.14, 0.16);
-          this.playTone(580, "sawtooth", 0.18, 0.24, 0.16, 390);
-          this.playTone(220, "sawtooth", 0.34, 0.43, 0.18, 135);
-        },
-        cartoonBoing: function () {
-          this.playTone(190, "sine", 0.32, 0, 0.18, 690);
-          this.playTone(690, "sine", 0.22, 0.16, 0.15, 290);
-        },
-        magicSparkle: function () {
-          const notes = [880, 1175, 1397, 1760, 2093];
-          for (let i = 0; i < notes.length; i++) {
-            this.playTone(notes[i], "sine", 0.14, i * 0.055, 0.11);
-          }
-        },
-        trumpetToot: function () {
-          this.playTone(240, "sawtooth", 0.14, 0, 0.18, 370);
-          this.playTone(370, "sawtooth", 0.32, 0.14, 0.2, 494);
-        }
-      };
-
-      /* =========================================================================
-         3. EINGEBETTETE INLINE-SVG-CHARAKTERPORTRÄTS & ZEICHENTRICK-MIMIK
-         ========================================================================= */
-      function getCartoonPortrait(who, mood) {
-        if (who === "GABI") {
-          const isShock = mood === "shocked";
-          const isHero = mood === "heroic" || mood === "casting";
-          const browL = isShock ? "M35 41 Q41 37 46 42" : isHero ? "M36 42 L46 45" : "M36 43 Q41 40 46 43";
-          const browR = isShock ? "M54 42 Q59 37 65 41" : isHero ? "M54 45 L64 42" : "M54 43 Q59 40 64 43";
-          const eyeR = isShock ? "5.8" : "4.5";
-          const mouth = isShock
-            ? '<ellipse cx="50" cy="63" rx="5.5" ry="7" fill="#9f1239"/>'
-            : isHero
-              ? '<path d="M40 59 Q50 71 60 59 Z" fill="#ffffff" stroke="#be185d" stroke-width="2"/>'
-              : '<path d="M42 61 Q50 68 58 61" fill="none" stroke="#be185d" stroke-width="3" stroke-linecap="round"/>';
-          const magicWand =
-            mood === "casting"
-              ? '<line x1="74" y1="84" x2="92" y2="48" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="48" r="5" fill="#fde047"/>'
-              : "";
-          return (
-            '<svg viewBox="0 0 100 100">' +
-            '<circle cx="50" cy="52" r="44" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/>' +
-            '<path d="M22 92 Q50 74 78 92 Z" fill="#5c3a21"/>' +
-            '<circle cx="50" cy="20" r="15" fill="#f3d078" stroke="#c89d3c" stroke-width="2"/>' +
-            '<circle cx="50" cy="50" r="24" fill="#fde2d2"/>' +
-            '<path d="M26 48 Q26 24 50 24 Q74 24 74 48 Q66 34 50 36 Q34 34 26 48 Z" fill="#f3d078"/>' +
-            '<path d="' + browL + '" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>' +
-            '<path d="' + browR + '" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>' +
-            '<circle cx="41" cy="50" r="' + eyeR + '" fill="#0284c7"/><circle cx="42" cy="49" r="1.7" fill="#fff"/>' +
-            '<circle cx="59" cy="50" r="' + eyeR + '" fill="#0284c7"/><circle cx="60" cy="49" r="1.7" fill="#fff"/>' +
-            mouth +
-            '<path d="M32 23 Q52 2 76 16 Q60 22 66 25 Z" fill="#dc2626"/>' +
-            '<rect x="30" y="20" width="38" height="7" rx="3.5" fill="#ffffff"/>' +
-            '<circle cx="77" cy="17" r="5" fill="#ffffff"/>' +
-            magicWand +
-            "</svg>"
-          );
-        }
-
-        if (who === "JANA") {
-          const isShock = mood === "shocked";
-          const isHero = mood === "heroic" || mood === "casting";
-          const browL = isShock ? "M35 42 Q41 38 46 43" : isHero ? "M36 43 L46 46" : "M36 44 Q41 41 46 44";
-          const browR = isShock ? "M54 43 Q59 38 65 42" : isHero ? "M54 46 L64 43" : "M54 44 Q59 41 64 44";
-          const eyeR = isShock ? "5.8" : "4.5";
-          const mouth = isShock
-            ? '<ellipse cx="50" cy="64" rx="5.5" ry="7" fill="#9f1239"/>'
-            : isHero
-              ? '<path d="M40 60 Q50 72 60 60 Z" fill="#ffffff" stroke="#be185d" stroke-width="2"/>'
-              : '<path d="M42 62 Q50 69 58 62" fill="none" stroke="#be185d" stroke-width="3" stroke-linecap="round"/>';
-          return (
-            '<svg viewBox="0 0 100 100">' +
-            '<circle cx="50" cy="52" r="44" fill="#e11d48" stroke="#fecdd3" stroke-width="4"/>' +
-            '<path d="M20 82 Q18 24 50 22 Q82 24 80 82 Z" fill="#ea580c"/>' +
-            '<path d="M24 92 Q50 75 76 92 Z" fill="#dc2626"/>' +
-            '<path d="M36 84 L36 92 M50 82 L50 92 M64 84 L64 92" stroke="#1e293b" stroke-width="4"/>' +
-            '<circle cx="50" cy="51" r="23" fill="#fde2d2"/>' +
-            '<path d="M27 46 Q36 28 50 30 Q64 28 73 46 Q62 36 50 37 Q38 36 27 46 Z" fill="#f97316"/>' +
-            '<path d="' + browL + '" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>' +
-            '<path d="' + browR + '" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>' +
-            '<circle cx="41" cy="51" r="' + eyeR + '" fill="#0284c7"/><circle cx="42" cy="50" r="1.7" fill="#fff"/>' +
-            '<circle cx="59" cy="51" r="' + eyeR + '" fill="#0284c7"/><circle cx="60" cy="50" r="1.7" fill="#fff"/>' +
-            mouth +
-            '<path d="M36 26 L26 8 M31 16 L39 11 M64 26 L74 8 M69 16 L61 11" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
-            '<circle cx="26" cy="8" r="4.5" fill="#facc15"/><circle cx="74" cy="8" r="4.5" fill="#facc15"/>' +
-            "</svg>"
-          );
-        }
-
-        // TROUBLE (Frechdachs: Scheming, Laughing, Dizzy/Splat)
-        const isDizzy = mood === "dizzy" || mood === "splat";
-        const eyes = isDizzy
-          ? '<path d="M37 43 L45 50 M45 43 L37 50 M55 43 L63 50 M63 43 L55 50" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>'
-          : '<path d="M35 41 L46 44 M54 44 L65 41" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>' +
-            '<circle cx="41" cy="47" r="3.6" fill="#0f172a"/><circle cx="59" cy="47" r="3.6" fill="#0f172a"/>';
-        const mouth = isDizzy
-          ? '<path d="M38 66 Q44 61 50 66 Q56 71 62 66" fill="none" stroke="#7f1d1d" stroke-width="3.5" stroke-linecap="round"/>'
-          : '<path d="M35 59 Q50 77 65 59 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>';
-        const dizzyStars = isDizzy
-          ? '<text x="16" y="20" font-size="15">💫</text><text x="70" y="18" font-size="15">⭐</text>'
-          : "";
-        const creamSplat =
-          mood === "splat"
-            ? '<path d="M24 58 Q36 48 50 56 Q64 46 76 58 Q72 76 50 78 Q28 76 24 58 Z" fill="#ffffff" opacity="0.92"/>'
-            : "";
-
-        return (
-          '<svg viewBox="0 0 100 100">' +
-          '<circle cx="50" cy="50" r="44" fill="#1e293b" stroke="#ef4444" stroke-width="4.5"/>' +
-          '<path d="M22 92 Q50 74 78 92 Z" fill="#090d16"/>' +
-          '<circle cx="50" cy="52" r="24" fill="#f3c6b1"/>' +
-          '<path d="M27 52 Q27 77 50 78 Q73 77 73 52 Q67 66 50 66 Q33 66 27 52 Z" fill="#94a3b8"/>' +
-          mouth +
-          '<path d="M25 38 Q28 16 52 16 Q75 16 76 38 Z" fill="#18181b"/>' +
-          '<ellipse cx="56" cy="37" rx="28" ry="6" fill="#27272a"/>' +
-          eyes +
-          '<circle cx="50" cy="53" r="6.8" fill="#ef4444" stroke="#fecaca" stroke-width="1.5"/>' +
-          creamSplat +
-          dizzyStars +
-          "</svg>"
-        );
+      function playMatchSound(combo) {
+        var base = 440 + Math.min(combo, 6) * 70;
+        playTone(base, "triangle", 0.14, 0.09);
+        setTimeout(function () { playTone(base * 1.25, "sine", 0.18, 0.09); }, 65);
       }
 
-      const PROP_SVGS = {
-        MAGNIFIER:
-          '<svg viewBox="0 0 100 100"><circle cx="44" cy="44" r="26" fill="rgba(186,230,253,0.65)" stroke="#facc15" stroke-width="7"/><line x1="63" y1="63" x2="88" y2="88" stroke="#92400e" stroke-width="10" stroke-linecap="round"/><ellipse cx="35" cy="35" rx="8" ry="4" transform="rotate(-35 35 35)" fill="#fff"/></svg>',
-        MUG:
-          '<svg viewBox="0 0 100 100"><path d="M35 22 Q30 12 38 6 M52 22 Q47 12 55 6" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><rect x="24" y="30" width="44" height="52" rx="10" fill="#dc2626" stroke="#fde047" stroke-width="4"/><path d="M68 40 Q84 40 84 56 Q84 72 68 72" fill="none" stroke="#fde047" stroke-width="6"/></svg>',
-        DOG_BONE:
-          '<svg viewBox="0 0 100 100"><path d="M24 44 A10 10 0 1 1 32 34 L68 34 A10 10 0 1 1 76 44 L76 56 A10 10 0 1 1 68 66 L32 66 A10 10 0 1 1 24 56 Z" fill="#fef3c7" stroke="#d97706" stroke-width="4"/></svg>',
-        WAND:
-          '<svg viewBox="0 0 100 100"><line x1="16" y1="84" x2="76" y2="24" stroke="#78350f" stroke-width="9" stroke-linecap="round"/><polygon points="78,10 82,20 92,22 84,29 86,39 78,33 70,39 72,29 64,22 74,20" fill="#fde047"/><circle cx="56" cy="18" r="4" fill="#38bdf8"/><circle cx="86" cy="48" r="4" fill="#f472b6"/></svg>',
-        FROG:
-          '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="32" ry="24" fill="#22c55e" stroke="#15803d" stroke-width="4"/><circle cx="36" cy="36" r="11" fill="#22c55e"/><circle cx="64" cy="36" r="11" fill="#22c55e"/><circle cx="36" cy="36" r="6" fill="#fff"/><circle cx="64" cy="36" r="6" fill="#fff"/><circle cx="37" cy="36" r="3" fill="#000"/><circle cx="63" cy="36" r="3" fill="#000"/><path d="M32 64 Q50 76 68 64" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/></svg>',
-        BROOM:
-          '<svg viewBox="0 0 100 100"><line x1="14" y1="22" x2="68" y2="68" stroke="#92400e" stroke-width="8" stroke-linecap="round"/><path d="M58 60 L90 74 L74 92 L52 68 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><circle cx="24" cy="44" r="6" fill="#a855f7" opacity="0.8"/><circle cx="38" cy="24" r="5" fill="#34d399" opacity="0.8"/></svg>',
-        CAKE:
-          '<svg viewBox="0 0 100 100"><rect x="18" y="54" width="64" height="30" rx="8" fill="#f472b6" stroke="#fff" stroke-width="3"/><rect x="28" y="32" width="44" height="24" rx="6" fill="#fde047" stroke="#fff" stroke-width="3"/><path d="M18 56 Q34 68 50 56 Q66 68 82 56" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="22" r="7" fill="#ef4444"/></svg>',
-        TRUMPET:
-          '<svg viewBox="0 0 100 100"><path d="M18 54 L62 46 L86 26 L86 78 L62 58 L18 60 Z" fill="#facc15" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/><path d="M90 36 Q98 52 90 68" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>',
-        SNOWBALL:
-          '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#e0f2fe" stroke="#38bdf8" stroke-width="5"/><circle cx="38" cy="38" r="8" fill="#ffffff"/><circle cx="62" cy="56" r="5" fill="#bae6fd"/></svg>',
-        NOTES:
-          '<svg viewBox="0 0 100 100"><path d="M36 70 L36 26 L74 20 L74 64" fill="none" stroke="#fde047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="70" r="10" fill="#f43f5e"/><circle cx="66" cy="64" r="10" fill="#38bdf8"/></svg>'
-      };
+      function playBadSound() {
+        playTone(190, "sawtooth", 0.22, 0.1);
+        setTimeout(function () { playTone(140, "sawtooth", 0.28, 0.1); }, 110);
+      }
 
-      const SLEIGH_SVG =
-        '<svg viewBox="0 0 220 90">' +
-        '<line x1="88" y1="54" x2="152" y2="46" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3"/>' +
-        '<path d="M12 76 Q65 82 96 64" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M18 44 L76 44 L86 64 L22 64 Z" fill="#dc2626" stroke="#fde047" stroke-width="3" stroke-linejoin="round"/>' +
-        '<circle cx="44" cy="36" r="11" fill="#fde2d2"/><path d="M33 32 Q45 14 60 26 Z" fill="#dc2626"/><circle cx="61" cy="27" r="4" fill="#fff"/>' +
-        '<rect x="54" y="28" width="16" height="16" rx="3" fill="#22c55e" stroke="#fde047" stroke-width="2"/>' +
-        '<ellipse cx="164" cy="48" rx="20" ry="12" fill="#92400e"/>' +
-        '<circle cx="182" cy="34" r="11" fill="#92400e"/>' +
-        '<path d="M178 24 L172 10 M184 24 L190 10" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="193" cy="35" r="4.5" fill="#ef4444"/>' +
-        '<path d="M152 58 L146 76 M174 58 L182 76" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
-        "</svg>";
-
-      const SVGS = {
-        GABI: getCartoonPortrait("GABI", "happy"),
-        JANA: getCartoonPortrait("JANA", "happy"),
-        TROUBLE: getCartoonPortrait("TROUBLE", "laughing"),
-
-        STAR:
-          '<svg viewBox="0 0 100 100">' +
-          '<polygon points="50,8 62,36 92,38 69,58 76,88 50,72 24,88 31,58 8,38 38,36" fill="#facc15" stroke="#fef08a" stroke-width="4" stroke-linejoin="round"/>' +
-          '<circle cx="43" cy="47" r="3" fill="#78350f"/><circle cx="57" cy="47" r="3" fill="#78350f"/>' +
-          '<path d="M44 56 Q50 61 56 56" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>' +
-          "</svg>",
-
-        BAUBLE:
-          '<svg viewBox="0 0 100 100">' +
-          '<rect x="42" y="10" width="16" height="12" rx="3" fill="#facc15"/>' +
-          '<circle cx="50" cy="56" r="36" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/>' +
-          '<path d="M18 48 Q50 64 82 48" fill="none" stroke="#fde047" stroke-width="5"/>' +
-          '<ellipse cx="37" cy="40" rx="8" ry="5" transform="rotate(-30 37 40)" fill="rgba(255,255,255,0.65)"/>' +
-          "</svg>",
-
-        CANDY:
-          '<svg viewBox="0 0 100 100">' +
-          '<path d="M58 84 L58 34 A16 16 0 0 0 26 34 L26 42" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>' +
-          '<path d="M58 84 L58 34 A16 16 0 0 0 26 34 L26 42" fill="none" stroke="#ef4444" stroke-width="16" stroke-dasharray="12 12" stroke-linecap="round"/>' +
-          "</svg>",
-
-        GINGER:
-          '<svg viewBox="0 0 100 100">' +
-          '<circle cx="50" cy="28" r="16" fill="#b45309"/>' +
-          '<path d="M22 48 L78 48 M50 42 L50 74 M50 72 L32 90 M50 72 L68 90" stroke="#b45309" stroke-width="15" stroke-linecap="round"/>' +
-          '<circle cx="44" cy="25" r="2.5" fill="#fff"/><circle cx="56" cy="25" r="2.5" fill="#fff"/>' +
-          '<path d="M44 32 Q50 37 56 32" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' +
-          '<circle cx="50" cy="52" r="3.5" fill="#ef4444"/><circle cx="50" cy="64" r="3.5" fill="#22c55e"/>' +
-          "</svg>",
-
-        GIFT:
-          '<svg viewBox="0 0 100 100">' +
-          '<rect x="18" y="34" width="64" height="54" rx="10" fill="#16a34a" stroke="#86efac" stroke-width="3"/>' +
-          '<rect x="14" y="26" width="72" height="14" rx="6" fill="#22c55e"/>' +
-          '<rect x="44" y="26" width="12" height="62" fill="#facc15"/>' +
-          '<rect x="18" y="54" width="64" height="11" fill="#facc15"/>' +
-          '<ellipse cx="40" cy="20" rx="11" ry="7" fill="none" stroke="#fde047" stroke-width="5"/>' +
-          '<ellipse cx="60" cy="20" rx="11" ry="7" fill="none" stroke="#fde047" stroke-width="5"/>' +
-          "</svg>"
-      };
-
-      const NORMAL_TYPES = ["GABI", "JANA", "STAR", "BAUBLE", "CANDY", "GINGER", "GIFT"];
-
-      /* =========================================================================
-         4. SPIELZUSTAND & KONSTANTEN
-         ========================================================================= */
-      const ROWS = 7;
-      const COLS = 7;
-      const TURN_SECONDS = 15;
-
-      let grid = [];
-      let score = 0;
-      let level = 1;
-      let targetScore = 950;
-      let movesLeft = 22;
-      let turnTimeLeft = TURN_SECONDS;
-      let turboCharge = 0;
-      let selected = null;
-      let busy = false;
-      let gluhweinMoves = 0;
-      let validMovesCount = 0;
-      let prevScreen = "START";
-      let timerInterval = null;
-
-      const GABI_QUOTES = [
-        "Gabi: Wingardium Glühweinosa!",
-        "Gabi: Eene meene Plätzchen, hex-hex!",
-        "Gabi: Ganz wie in St. Mary Mead!",
-        "Gabi: Drei Engel für den Nordpol!"
-      ];
-      const JANA_QUOTES = [
-        "Jana: Törööö! Zuckerstangen-Power!",
-        "Jana: Expelliarmus Frechdachs!",
-        "Jana: Aschenbrödels Glücksnuss!",
-        "Jana: Polar-Laser aktiv, Charlie!"
-      ];
-      const TROUBLE_QUOTES = [
-        "Frechdachs: Muahaha! -50 Pkt!",
-        "Frechdachs: Alle Kipferl meins!",
-        "Frechdachs: Dobby klaut eure Socken!",
-        "Frechdachs: Schnarchnase! -25!",
-        "Frechdachs: Last Christmas Dauer-Loop!"
-      ];
-
-      const EPISODES = [
-        {
-          title: "🔍 Miss Marple: Mord im Glühwein-Express",
-          steps: [
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 KEKSE WEG!",
-              propSvg: "MUG",
-              gabiMood: "happy",
-              janaMood: "happy",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Muahaha! Ich habe alle Zimtsterne gegen Hundekekse getauscht – keiner merkt's!"
-            },
-            {
-              speaker: "🕵️‍♀️ MISS MARPLE-GABI",
-              cackle: "🤨 HUCH?!",
-              propSvg: "MAGNIFIER",
-              gabiMood: "heroic",
-              janaMood: "shocked",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "cartoonBoing",
-              line: "Stricknadel-Alarm! Ganz wie in St. Mary Mead – der Täter trägt immer eine schwarze Cap!"
-            },
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 ÄTSCH!",
-              propSvg: "DOG_BONE",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Hoho! Beweist es doch, Miss Marple! Mampf... warum schmeckt der Keks nach Leberwurst?!"
-            },
-            {
-              speaker: "💥 SLAPSTICK-FINALE",
-              cackle: "🐶 DACKEL-ALARM!",
-              propSvg: "DOG_BONE",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "dizzy",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "slapstick",
-              line: "WUFF! Nachbars Dackel jagt ihn wegen der Leberwurst-Kekse dreimal um den Weihnachtsbaum!"
-            }
-          ]
-        },
-        {
-          title: "⚡ Harry Potter & der Feuerkelch-Punsch",
-          steps: [
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 DOBBY-DIEB!",
-              propSvg: "WAND",
-              gabiMood: "happy",
-              janaMood: "happy",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Expelliarmus Plätzchenteller! Dobby ist zwar frei, aber ich klau eure Wollsocken!"
-            },
-            {
-              speaker: "🧙‍♀️ HOGWARTS-JANA",
-              cackle: "😂 HIHII!",
-              propSvg: "WAND",
-              gabiMood: "casting",
-              janaMood: "heroic",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "magicSparkle",
-              line: "Du bist kein Weihnachtswichtel, Harry – gib sofort Gabis Rentier-Socken zurück!"
-            },
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 SLYTHERIN!",
-              propSvg: "MUG",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Wingardium Glühweinosa! Euer Punsch schwebt jetzt über euren Köpfen – platsch!"
-            },
-            {
-              speaker: "💥 SLAPSTICK-FINALE",
-              cackle: "🐸 SCHOKO-FROSCH!",
-              propSvg: "FROG",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "dizzy",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "slapstick",
-              line: "ZISCH! Sein Zauberstab geht nach hinten los und verpasst ihm grüne Schoko-Frosch-Ohren!"
-            }
-          ]
-        },
-        {
-          title: "👼 Drei Engel für den Weihnachtsmann",
-          steps: [
-            {
-              speaker: "📻 CHARLIES LAUTSPRECHER",
-              cackle: "😈 LAUSCHER!",
-              propSvg: "NOTES",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "prank",
-              line: "Guten Morgen, Weihnachtsengel! – Guten Morgen, Charlie! Der Frechdachs entführt den Schlitten!"
-            },
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 TURBO-CAP!",
-              propSvg: "SNOWBALL",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Muahaha! Euer Kung-Fu hilft euch nix – ich hab die Kufen mit Schmierseife eingeseift!"
-            },
-            {
-              speaker: "🥋 ENGEL GABI & JANA",
-              cackle: "😱 OH NEIN!",
-              propSvg: "SNOWBALL",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "cartoonBoing",
-              line: "HI-YA! Doppelter Zuckerstangen-Karate-Kick – halt dich fest, Charlie, es wird rutschig!"
-            },
-            {
-              speaker: "💥 SLAPSTICK-FINALE",
-              cackle: "⛄ SCHNEEMANN!",
-              propSvg: "SNOWBALL",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "dizzy",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "slapstick",
-              line: "FLUTSCH! Auf seiner eigenen Seifenspur saust er kopfüber in den Riesen-Schneemann!"
-            }
-          ]
-        },
-        {
-          title: "🧹 Bibi Blocksberg: Hex-Hex im Plätzchen-Chaos",
-          steps: [
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 BESEN-DIEB!",
-              propSvg: "BROOM",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Hihi! Ich hab Bibis Besen Kartoffelbrei geklaut und rühre damit euren Vanillekipferl-Teig um!"
-            },
-            {
-              speaker: "🧹 HEXEN-GABI",
-              cackle: "🤭 KICHER!",
-              propSvg: "BROOM",
-              gabiMood: "casting",
-              janaMood: "heroic",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "magicSparkle",
-              line: "Eene meene Zimtstern-Brei, der Frechdachs fliegt jetzt weit vorbei! Hex-hex!"
-            },
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 SCHWINDEL!",
-              propSvg: "BROOM",
-              gabiMood: "happy",
-              janaMood: "happy",
-              troubleMood: "dizzy",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "cartoonBoing",
-              line: "Hilfe! Der Besen bockt wie ein wildes Rentier! Ich dreh mich wie ein Brummkreisel!"
-            },
-            {
-              speaker: "💥 SLAPSTICK-FINALE",
-              cackle: "🎂 SAHNE-TORTE!",
-              propSvg: "CAKE",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "splat",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "slapstick",
-              line: "PLUMPS! Kartoffelbrei wirft ihn ab – mitten in die dreistöckige Sahne-Weihnachtstorte!"
-            }
-          ]
-        },
-        {
-          title: "🐘 Benjamin Blümchen: Törööö! Torte weg!",
-          steps: [
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 STOLLEN WEG!",
-              propSvg: "CAKE",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Törööö! Alle Zuckerstangen und Stollen weggefuttert! Eine Sensation für Karla Kolumna!"
-            },
-            {
-              speaker: "🎤 REPORTERIN JANA",
-              cackle: "📸 BLITZLICHT!",
-              propSvg: "TRUMPET",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "prank",
-              line: "Sensationell! Otto, der Frechdachs hat die Weihnachtstorte geklaut – exklusiv fürs Tagblatt!"
-            },
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 RIESEN-TRÖTE!",
-              propSvg: "TRUMPET",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "trumpetToot",
-              line: "Hoho! Mit dieser Riesen-Tröte wecke ich jetzt den ganzen Nordpol aus dem Winterschlaf!"
-            },
-            {
-              speaker: "💥 SLAPSTICK-FINALE",
-              cackle: "💦 RÜSSEL-DUSCHE!",
-              propSvg: "SNOWBALL",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "dizzy",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "trumpetToot",
-              line: "TÖRÖÖÖ! Benjamin taucht auf und verpasst ihm eine eiskalte Rüssel-Schneendusche!"
-            }
-          ]
-        },
-        {
-          title: "🎬 Kevin & Last Christmas: Ohrwurm-Folter",
-          steps: [
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 ENDLOSSCHLEIFE!",
-              propSvg: "NOTES",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Muahaha! Ich hab euer Megafon festgeklebt – ab jetzt läuft 'Last Christmas' auf Endlosschleife!"
-            },
-            {
-              speaker: "😱 GABI & JANA",
-              cackle: "🎶 WHAM!-ALARM!",
-              propSvg: "NOTES",
-              gabiMood: "shocked",
-              janaMood: "shocked",
-              troubleMood: "laughing",
-              duoAnim: "anim-duo-shock",
-              troubleAnim: "anim-villain-hop",
-              sound: "cartoonBoing",
-              line: "NEIN! Gnade! Sogar Aschenbrödels drei Haselnüsse verstopfen sich freiwillig die Schalen!"
-            },
-            {
-              speaker: "😈 FRECHDACHS",
-              cackle: "😈 PIZZA WEG!",
-              propSvg: "CAKE",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "scheming",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-hop",
-              sound: "cackle",
-              line: "Ich bin wie Kevin – allein am Plätzchenteller! Und die Torte hab ich auch schon verputzt!"
-            },
-            {
-              speaker: "💥 SLAPSTICK-FINALE",
-              cackle: "🪣 VOLLTREFFER!",
-              propSvg: "SNOWBALL",
-              gabiMood: "heroic",
-              janaMood: "heroic",
-              troubleMood: "splat",
-              duoAnim: "anim-duo-hop",
-              troubleAnim: "anim-villain-dizzy",
-              sound: "slapstick",
-              line: "KLONK! Kevins berühmter Farbeimer-Schneeball schwingt von der Decke – Volltreffer auf die Cap!"
-            }
-          ]
-        }
-      ];
-
-      let cutEpisode = null;
-      let cutStepIdx = 0;
-      let cutAutoTimer = null;
-
-      /* =========================================================================
-         5. HILFSFUNKTIONEN, SCREEN-SHAKE & VISUAL FX
-         ========================================================================= */
+      /* Hilfsfunktionen UI */
       function $(id) {
         return document.getElementById(id);
       }
 
+      function showScreen(screenId) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) {
+          screens[i].classList.remove("active");
+        }
+        $(screenId).classList.add("active");
+      }
+
+      function setSpeech(who, customMsg) {
+        var speakerName = who === "gabi" ? "Gabi" : (who === "jana" ? "Jana" : "Frechdachs");
+        $("speechAvatar").innerHTML = SVGS[who] || SVGS.gabi;
+        $("speechSpeaker").textContent = speakerName;
+        if (customMsg) {
+          $("speechMsg").textContent = customMsg;
+        } else {
+          var pool = JOKES[who] || JOKES.gabi;
+          $("speechMsg").textContent = pool[Math.floor(Math.random() * pool.length)];
+        }
+      }
+
+      function spawnCallout(text) {
+        var layer = $("fxLayer");
+        var el = document.createElement("div");
+        el.className = "float-callout";
+        el.textContent = text;
+        layer.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 900);
+      }
+
       function triggerShake() {
-        const shell = $("app-shell");
-        shell.classList.remove("shake");
-        void shell.offsetWidth;
-        shell.classList.add("shake");
+        var stage = $("boardStage");
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
       }
 
-      function showScreen(name) {
-        const screens = ["START", "PLAY", "CUTSCENE", "GAMEOVER", "HIGHSCORES"];
-        for (let i = 0; i < screens.length; i++) {
-          const el = $("screen-" + screens[i].toLowerCase());
-          if (el) {
-            if (screens[i] === name) el.classList.add("active");
-            else el.classList.remove("active");
-          }
-        }
-      }
-
-      function setSpeech(avatarKey, text) {
-        const clean = String(text || "").slice(0, 38);
-        $("speech-avatar").innerHTML = SVGS[avatarKey] || SVGS.GABI;
-        $("speech-msg").textContent = clean;
-        const bar = $("speech-bar");
-        if (avatarKey === "TROUBLE") bar.style.borderColor = "#ef4444";
-        else if (avatarKey === "JANA") bar.style.borderColor = "#fb7185";
-        else bar.style.borderColor = "#38bdf8";
-      }
-
-      function addTurbo(amount) {
-        turboCharge = Math.max(0, Math.min(100, turboCharge + amount));
-        updateHUD();
-      }
-
-      function updateHUD(activeCombo) {
-        $("hud-score").textContent = String(score);
-        $("hud-level-lbl").textContent = "Lvl " + level + " Ziel";
-        $("hud-target").textContent = String(targetScore);
-        $("hud-moves").textContent = String(movesLeft);
-
-        $("turbo-fill").style.width = turboCharge + "%";
-        $("turbo-text").textContent = "⚡ " + Math.round(turboCharge) + "%";
-        const megaBtn = $("btn-mega-blitz");
-        if (turboCharge >= 100) {
-          megaBtn.style.display = "flex";
-          $("turbo-text").style.color = "#fde047";
+      function updateHud() {
+        $("hudLevel").textContent = state.level;
+        $("hudScore").textContent = state.score;
+        $("hudTarget").textContent = state.target;
+        $("hudMoves").textContent = state.moves;
+        $("turboLabel").textContent = state.turbo + "%";
+        $("turboFill").style.width = state.turbo + "%";
+        if (state.turbo >= 100) {
+          $("btnTurbo").classList.add("ready");
         } else {
-          megaBtn.style.display = "none";
-          $("turbo-text").style.color = "#38bdf8";
+          $("btnTurbo").classList.remove("ready");
         }
+      }
 
-        const boardContainer = $("board-container");
-        const comboPill = $("combo-pill");
-        if (gluhweinMoves > 0) {
-          boardContainer.classList.add("fever");
-          comboPill.textContent = "🔥 4x FEVER-MODUS (" + gluhweinMoves + ")!";
-          comboPill.classList.add("active");
-        } else if (activeCombo && activeCombo >= 2) {
-          boardContainer.classList.remove("fever");
-          comboPill.textContent = "⚡ " + activeCombo + "x KOMBO!";
-          comboPill.classList.add("active");
-        } else {
-          boardContainer.classList.remove("fever");
-          comboPill.classList.remove("active");
-        }
+      /* 15-Sekunden Zug-Timer */
+      function resetTurnTimer() {
+        state.timerLeft = TURN_SECONDS;
+        updateTimerUI();
       }
 
       function updateTimerUI() {
-        const pct = Math.max(0, Math.min(100, (turnTimeLeft / TURN_SECONDS) * 100));
-        const fill = $("timer-fill");
-        const txt = $("timer-text");
+        var pct = Math.max(0, (state.timerLeft / TURN_SECONDS) * 100);
+        $("timerLabel").textContent = state.timerLeft + "s";
+        var fill = $("timerFill");
         fill.style.width = pct + "%";
-        txt.textContent = "⏱ " + Math.ceil(turnTimeLeft) + "s";
-
-        if (turnTimeLeft <= 4) {
-          fill.style.background = "#ef4444";
-          txt.style.color = "#f87171";
-        } else if (turnTimeLeft <= 8) {
-          fill.style.background = "#facc15";
-          txt.style.color = "#fde047";
+        var box = $("timerBox");
+        if (state.timerLeft <= 5) {
+          fill.style.background = "#ff4769";
+          box.classList.add("timer-danger");
+        } else if (state.timerLeft <= 9) {
+          fill.style.background = "#ffd166";
+          box.classList.remove("timer-danger");
         } else {
-          fill.style.background = "linear-gradient(90deg, #10b981, #34d399)";
-          txt.style.color = "#4ade80";
+          fill.style.background = "#06d6a0";
+          box.classList.remove("timer-danger");
         }
       }
 
-      function spawnFloatText(r, c, text, color) {
-        const fxLayer = $("fx-layer");
-        const el = document.createElement("div");
-        el.className = "float-score";
-        el.textContent = text;
-        el.style.color = color || "#fde047";
-        el.style.left = ((c + 0.5) / COLS) * 100 + "%";
-        el.style.top = ((r + 0.5) / ROWS) * 100 + "%";
-        fxLayer.appendChild(el);
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 860);
+      function startTurnTimerLoop() {
+        stopTurnTimerLoop();
+        resetTurnTimer();
+        state.timerInterval = setInterval(function () {
+          if (!$("screenGame").classList.contains("active")) return;
+          if ($("modalCutscene").classList.contains("active") || $("modalGameOver").classList.contains("active")) return;
+          if (state.busy) return;
+
+          state.timerLeft -= 1;
+          if (state.timerLeft <= 0) {
+            state.score = Math.max(0, state.score - 25);
+            updateHud();
+            playBadSound();
+            triggerShake();
+            spawnCallout("SCHNARCH! -25 PKT.");
+            setSpeech("trouble", "Schlafmütze! 15s um: -25 Punkte!");
+            resetTurnTimer();
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
       }
 
-      function spawnLaserFX(rowIdx, colIdx) {
-        const fxLayer = $("fx-layer");
-        if (typeof rowIdx === "number") {
-          const beam = document.createElement("div");
-          beam.className = "laser-beam-h";
-          beam.style.top = ((rowIdx + 0.5) / ROWS) * 100 + "%";
-          fxLayer.appendChild(beam);
-          spawnCartoonParticles(rowIdx, Math.floor(COLS / 2), ["⚡", "✨", "❄️", "🎊"], 6);
-          setTimeout(function () {
-            if (beam.parentNode) beam.parentNode.removeChild(beam);
-          }, 340);
-        }
-        if (typeof colIdx === "number") {
-          const beamV = document.createElement("div");
-          beamV.className = "laser-beam-v";
-          beamV.style.left = ((colIdx + 0.5) / COLS) * 100 + "%";
-          fxLayer.appendChild(beamV);
-          spawnCartoonParticles(Math.floor(ROWS / 2), colIdx, ["⚡", "🌟", "🎄", "✨"], 6);
-          setTimeout(function () {
-            if (beamV.parentNode) beamV.parentNode.removeChild(beamV);
-          }, 340);
+      function stopTurnTimerLoop() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
         }
       }
 
-      function spawnIngameCallout(r, c, text, bgGradient) {
-        const fxLayer = $("fx-layer");
-        const el = document.createElement("div");
-        el.className = "ingame-callout";
-        el.textContent = text;
-        if (bgGradient) el.style.background = bgGradient;
-        el.style.left = ((c + 0.5) / COLS) * 100 + "%";
-        el.style.top = ((r + 0.5) / ROWS) * 100 + "%";
-        fxLayer.appendChild(el);
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 920);
-      }
-
-      function spawnCartoonParticles(r, c, icons, count) {
-        const fxLayer = $("fx-layer");
-        const list = icons || ["⭐", "❄️", "✨"];
-        const total = count || 4;
-        for (let i = 0; i < total; i++) {
-          const p = document.createElement("div");
-          p.className = "cartoon-particle";
-          p.textContent = list[i % list.length];
-          const angle = (Math.PI * 2 * i) / total + Math.random() * 0.5;
-          const dist = 34 + Math.random() * 38;
-          p.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
-          p.style.setProperty("--dy", Math.round(Math.sin(angle) * dist) + "px");
-          p.style.left = ((c + 0.5) / COLS) * 100 + "%";
-          p.style.top = ((r + 0.5) / ROWS) * 100 + "%";
-          fxLayer.appendChild(p);
-          setTimeout(function () {
-            if (p.parentNode) p.parentNode.removeChild(p);
-          }, 740);
-        }
-      }
-
-      function launchCatapultVillain(r, c, labelText) {
-        const fxLayer = $("fx-layer");
-        const v = document.createElement("div");
-        v.className = "catapult-villain";
-        v.innerHTML = getCartoonPortrait("TROUBLE", "dizzy");
-        v.style.left = ((c + 0.5) / COLS) * 100 + "%";
-        v.style.top = ((r + 0.5) / ROWS) * 100 + "%";
-        fxLayer.appendChild(v);
-        spawnIngameCallout(r, c, labelText || "TSCHÜSS! 🚀", "linear-gradient(135deg, #38bdf8, #f472b6)");
-        setTimeout(function () {
-          if (v.parentNode) v.parentNode.removeChild(v);
-        }, 880);
-      }
-
-      function triggerSleighFlyover() {
-        const fxLayer = $("fx-layer");
-        const sleigh = document.createElement("div");
-        sleigh.className = "sleigh-flyover";
-        sleigh.innerHTML = SLEIGH_SVG;
-        fxLayer.appendChild(sleigh);
-
-        spawnIngameCallout(1, 3, "HO-HO-HO! 🛷", "linear-gradient(135deg, #fde047, #ef4444)");
-        const dropCols = [1, 3, 5];
-        for (let i = 0; i < dropCols.length; i++) {
-          (function (idx) {
-            setTimeout(function () {
-              spawnCartoonParticles(1, dropCols[idx], ["🎁", "⭐", "🍬", "✨"], 5);
-            }, 350 + idx * 320);
-          })(i);
-        }
-        setTimeout(function () {
-          if (sleigh.parentNode) sleigh.parentNode.removeChild(sleigh);
-        }, 1700);
-      }
-
-      function triggerDreamteamAnimation(troublePositions) {
-        const fxLayer = $("fx-layer");
-        const banner = document.createElement("div");
-        banner.className = "dreamteam-banner";
-        banner.innerHTML =
-          '<div class="dt-face">' +
-          getCartoonPortrait("GABI", "heroic") +
-          '</div><div class="dt-face" style="animation-delay:0.14s;">' +
-          getCartoonPortrait("JANA", "heroic") +
-          "</div>";
-        fxLayer.appendChild(banner);
-        spawnCartoonParticles(3, 3, ["💖", "🌟", "✨", "🎄"], 10);
-
-        for (let i = 0; i < troublePositions.length; i++) {
-          const tp = troublePositions[i];
-          const heart = document.createElement("div");
-          heart.className = "heart-missile";
-          heart.textContent = "💖";
-          heart.style.left = "50%";
-          heart.style.top = "50%";
-          fxLayer.appendChild(heart);
-          requestAnimationFrame(function () {
-            heart.style.left = ((tp.c + 0.5) / COLS) * 100 + "%";
-            heart.style.top = ((tp.r + 0.5) / ROWS) * 100 + "%";
-          });
-          setTimeout(function () {
-            if (heart.parentNode) heart.parentNode.removeChild(heart);
-            launchCatapultVillain(tp.r, tp.c, "TSCHÜSS! 🚀");
-          }, 430);
-        }
-
-        setTimeout(function () {
-          if (banner.parentNode) banner.parentNode.removeChild(banner);
-        }, 1080);
-      }
-
-      function triggerSleepyPenaltyAnimation() {
-        const fxLayer = $("fx-layer");
-        const ov = document.createElement("div");
-        ov.className = "sleepy-overlay";
-        ov.innerHTML =
-          '<div class="zzz-cloud">Zzz... 😴</div>' +
-          '<div class="sleepy-villain">' +
-          getCartoonPortrait("TROUBLE", "laughing") +
-          "</div>";
-        fxLayer.appendChild(ov);
-        spawnIngameCallout(2, 3, "SCHNARCH! -25", "linear-gradient(135deg, #ef4444, #991b1b)");
-        setTimeout(function () {
-          if (ov.parentNode) ov.parentNode.removeChild(ov);
-        }, 1180);
-      }
-
-      function addPoints(delta, r, c, customLabel, color) {
-        const mult = delta > 0 && gluhweinMoves > 0 ? 2 : 1;
-        const finalDelta = delta > 0 ? delta * mult : delta;
-        score = Math.max(0, score + finalDelta);
-        updateHUD();
-        if (typeof r === "number" && typeof c === "number") {
-          const lbl =
-            customLabel && mult === 1
-              ? customLabel
-              : finalDelta >= 0
-                ? "+" + finalDelta + (mult > 1 ? " 🔥" : "")
-                : String(finalDelta);
-          spawnFloatText(r, c, lbl, color || (finalDelta >= 0 ? "#fde047" : "#f87171"));
-        }
-      }
-
-      /* =========================================================================
-         6. SPIELFELD-LOGIK (7x7, SPEZIALSTEINE, MEGA-BLITZ, DEADLOCK-CHECK)
-         ========================================================================= */
+      /* Spielfeld-Logik */
       function randomNormalType() {
         return NORMAL_TYPES[Math.floor(Math.random() * NORMAL_TYPES.length)];
       }
 
-      function createInitialGrid() {
-        grid = [];
-        for (let r = 0; r < ROWS; r++) {
-          const row = [];
-          for (let c = 0; c < COLS; c++) {
-            let t = randomNormalType();
-            let guard = 0;
-            while (
-              guard < 25 &&
-              ((c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
-                (r >= 2 && grid[r - 1][c].type === t && grid[r - 2][c].type === t))
-            ) {
+      function initBoard() {
+        state.board = [];
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          var row = [];
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            var t;
+            do {
               t = randomNormalType();
-              guard++;
-            }
-            row.push({ type: t, special: null, ttl: 0, pop: false });
+            } while (
+              (c >= 2 && row[c - 1] === t && row[c - 2] === t) ||
+              (r >= 2 && state.board[r - 1][c] === t && state.board[r - 2][c] === t)
+            );
+            row.push(t);
           }
-          grid.push(row);
+          state.board.push(row);
         }
-        ensurePlayableBoard(true);
+        if (!hasValidMove()) {
+          shuffleBoard(true);
+        }
       }
 
-      function renderBoard() {
-        const boardEl = $("board-grid");
-        boardEl.innerHTML = "";
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            const item = grid[r][c];
-            const tile = document.createElement("div");
-            tile.className = "tile";
-            tile.dataset.r = String(r);
-            tile.dataset.c = String(c);
+      function renderBoard(popMap) {
+        var grid = $("boardGrid");
+        grid.innerHTML = "";
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            var type = state.board[r][c];
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tile type-" + type;
+            btn.setAttribute("data-r", r);
+            btn.setAttribute("data-c", c);
 
-            if (selected && selected.r === r && selected.c === c) {
-              tile.classList.add("selected");
+            if (state.selected && state.selected.r === r && state.selected.c === c) {
+              btn.classList.add("selected");
             }
-            if (item.type === "GABI") {
-              tile.classList.add("idle-gabi");
-            } else if (item.type === "JANA") {
-              tile.classList.add("idle-jana");
-            } else if (item.type === "TROUBLE") {
-              tile.classList.add("trouble");
-            }
-            if (item.special === "BOLT") {
-              tile.classList.add("special-bolt");
-            } else if (item.special === "NOVA") {
-              tile.classList.add("special-nova");
-            }
-            if (item.pop) {
-              tile.classList.add("pop");
-              item.pop = false;
+            if (popMap && popMap[r + "," + c]) {
+              btn.classList.add("pop");
             }
 
-            tile.innerHTML = SVGS[item.type] || "";
+            btn.innerHTML = SVGS[type] || SVGS.star;
 
-            if (item.type === "TROUBLE" && item.ttl > 0) {
-              const badge = document.createElement("span");
-              badge.className = "tile-badge badge-ttl";
-              badge.textContent = String(item.ttl);
-              tile.appendChild(badge);
-            } else if (item.special === "BOLT") {
-              const badge = document.createElement("span");
-              badge.className = "tile-badge badge-bolt";
-              badge.textContent = "⚡";
-              tile.appendChild(badge);
-            } else if (item.special === "NOVA") {
-              const badge = document.createElement("span");
-              badge.className = "tile-badge badge-nova";
-              badge.textContent = "💥";
-              tile.appendChild(badge);
+            if (type === "gabi" || type === "jana") {
+              var b2 = document.createElement("span");
+              b2.className = "tile-badge";
+              b2.textContent = "2x";
+              btn.appendChild(b2);
+            } else if (type === "trouble") {
+              var bt = document.createElement("span");
+              bt.className = "tile-badge";
+              bt.style.color = "#ff4769";
+              bt.textContent = "-50";
+              btn.appendChild(bt);
             }
 
-            boardEl.appendChild(tile);
+            grid.appendChild(btn);
           }
         }
       }
 
       function findMatches() {
-        const matched = new Set();
-        const blastRows = new Set();
-        const blastCols = new Set();
-        const novaCenters = [];
-        const spawnSpecials = [];
+        var matched = {};
+        var longest = 0;
+        var hasGabi = false;
+        var hasJana = false;
 
-        for (let r = 0; r < ROWS; r++) {
-          let c = 0;
-          while (c < COLS) {
-            const t = grid[r][c].type;
-            if (t === "TROUBLE") {
-              c++;
-              continue;
-            }
-            let len = 1;
-            while (c + len < COLS && grid[r][c + len].type === t) len++;
+        /* Horizontal */
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          var c = 0;
+          while (c < BOARD_SIZE) {
+            var t = state.board[r][c];
+            if (!t || t === "trouble") { c++; continue; }
+            var len = 1;
+            while (c + len < BOARD_SIZE && state.board[r][c + len] === t) len++;
             if (len >= 3) {
-              const midC = c + Math.floor(len / 2);
-              for (let k = 0; k < len; k++) matched.add(r + "," + (c + k));
-              if (len >= 5) {
-                spawnSpecials.push({ r: r, c: midC, type: t, special: "NOVA" });
-              } else if (len === 4) {
-                spawnSpecials.push({ r: r, c: midC, type: t, special: "BOLT" });
-                if (t === "GABI" || t === "JANA") blastRows.add(r);
+              if (len > longest) longest = len;
+              if (t === "gabi") hasGabi = true;
+              if (t === "jana") hasJana = true;
+              for (var k = 0; k < len; k++) matched[r + "," + (c + k)] = true;
+              if (len >= 4) {
+                for (var cc = 0; cc < BOARD_SIZE; cc++) matched[r + "," + cc] = true;
               }
             }
             c += len;
           }
         }
 
-        for (let c = 0; c < COLS; c++) {
-          let r = 0;
-          while (r < ROWS) {
-            const t = grid[r][c].type;
-            if (t === "TROUBLE") {
-              r++;
-              continue;
-            }
-            let len = 1;
-            while (r + len < ROWS && grid[r + len][c].type === t) len++;
-            if (len >= 3) {
-              const midR = r + Math.floor(len / 2);
-              for (let k = 0; k < len; k++) matched.add((r + k) + "," + c);
-              if (len >= 5) {
-                spawnSpecials.push({ r: midR, c: c, type: t, special: "NOVA" });
-              } else if (len === 4) {
-                spawnSpecials.push({ r: midR, c: c, type: t, special: "BOLT" });
-                if (t === "GABI" || t === "JANA") blastCols.add(c);
+        /* Vertikal */
+        for (var col = 0; col < BOARD_SIZE; col++) {
+          var row = 0;
+          while (row < BOARD_SIZE) {
+            var tv = state.board[row][col];
+            if (!tv || tv === "trouble") { row++; continue; }
+            var vlen = 1;
+            while (row + vlen < BOARD_SIZE && state.board[row + vlen][col] === tv) vlen++;
+            if (vlen >= 3) {
+              if (vlen > longest) longest = vlen;
+              if (tv === "gabi") hasGabi = true;
+              if (tv === "jana") hasJana = true;
+              for (var kv = 0; kv < vlen; kv++) matched[(row + kv) + "," + col] = true;
+              if (vlen >= 4) {
+                for (var rr = 0; rr < BOARD_SIZE; rr++) matched[rr + "," + col] = true;
               }
             }
-            r += len;
+            row += vlen;
           }
         }
 
-        const initialList = Array.from(matched);
-        for (let i = 0; i < initialList.length; i++) {
-          const parts = initialList[i].split(",");
-          const rr = Number(parts[0]);
-          const cc = Number(parts[1]);
-          const cell = grid[rr][cc];
-          if (!cell) continue;
-          if (cell.special === "BOLT") {
-            blastRows.add(rr);
-            blastCols.add(cc);
-          } else if (cell.special === "NOVA") {
-            novaCenters.push({ r: rr, c: cc });
-          }
-        }
-
-        blastRows.forEach(function (rr) {
-          for (let cc = 0; cc < COLS; cc++) matched.add(rr + "," + cc);
-        });
-        blastCols.forEach(function (cc) {
-          for (let rr = 0; rr < ROWS; rr++) matched.add(rr + "," + cc);
-        });
-        for (let n = 0; n < novaCenters.length; n++) {
-          const nc = novaCenters[n];
-          for (let dr = -1; dr <= 1; dr++) {
-            for (let dc = -1; dc <= 1; dc++) {
-              const nr = nc.r + dr;
-              const nc2 = nc.c + dc;
-              if (nr >= 0 && nr < ROWS && nc2 >= 0 && nc2 < COLS) {
-                matched.add(nr + "," + nc2);
-              }
-            }
-          }
-        }
-
-        return {
-          matched: matched,
-          blastRows: blastRows,
-          blastCols: blastCols,
-          hadBlast: blastRows.size > 0 || blastCols.size > 0,
-          hadNova: novaCenters.length > 0,
-          spawnSpecials: spawnSpecials
-        };
+        var keys = Object.keys(matched);
+        return { map: matched, count: keys.length, longest: longest, hasGabi: hasGabi, hasJana: hasJana };
       }
 
       function hasValidMove() {
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            const dirs = [
-              [0, 1],
-              [1, 0]
-            ];
-            for (let d = 0; d < dirs.length; d++) {
-              const nr = r + dirs[d][0];
-              const nc = c + dirs[d][1];
-              if (nr >= ROWS || nc >= COLS) continue;
-              const a = grid[r][c];
-              const b = grid[nr][nc];
-              if (a.type === "TROUBLE" || b.type === "TROUBLE") continue;
-              if ((a.type === "GABI" && b.type === "JANA") || (a.type === "JANA" && b.type === "GABI")) {
-                return true;
-              }
-              grid[r][c] = b;
-              grid[nr][nc] = a;
-              const res = findMatches();
-              grid[r][c] = a;
-              grid[nr][nc] = b;
-              if (res.matched.size > 0) return true;
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            var dirs = [[0, 1], [1, 0]];
+            for (var d = 0; d < dirs.length; d++) {
+              var nr = r + dirs[d][0];
+              var nc = c + dirs[d][1];
+              if (nr >= BOARD_SIZE || nc >= BOARD_SIZE) continue;
+              var a = state.board[r][c];
+              var b = state.board[nr][nc];
+              if (a === "trouble" || b === "trouble") continue;
+              if ((a === "gabi" && b === "jana") || (a === "jana" && b === "gabi")) return true;
+              state.board[r][c] = b;
+              state.board[nr][nc] = a;
+              var m = findMatches();
+              state.board[r][c] = a;
+              state.board[nr][nc] = b;
+              if (m.count > 0) return true;
             }
           }
         }
@@ -2429,239 +1479,530 @@ html
       }
 
       function shuffleBoard(silent) {
-        const pool = [];
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            pool.push(grid[r][c]);
+        var flat = [];
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            flat.push(state.board[r][c]);
           }
         }
-        let guard = 0;
-        do {
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const tmp = pool[i];
-            pool[i] = pool[j];
-            pool[j] = tmp;
+        for (var attempts = 0; attempts < 25; attempts++) {
+          for (var i = flat.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = flat[i];
+            flat[i] = flat[j];
+            flat[j] = tmp;
           }
-          let idx = 0;
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              pool[idx].pop = true;
-              grid[r][c] = pool[idx++];
+          var idx = 0;
+          for (var rr = 0; rr < BOARD_SIZE; rr++) {
+            for (var cc = 0; cc < BOARD_SIZE; cc++) {
+              state.board[rr][cc] = flat[idx++];
             }
           }
-          guard++;
-        } while (guard < 40 && (findMatches().matched.size > 0 || !hasValidMove()));
-
+          if (findMatches().count === 0 && hasValidMove()) break;
+        }
         renderBoard();
         if (!silent) {
-          Sound.laserZisch();
-          setSpeech("JANA", "Jana: Neu gemischt!");
+          spawnCallout("🔀 KARTEN GEMISCHT!");
+          setSpeech("gabi", "Keine Züge mehr – frisch gemischt!");
         }
       }
 
-      function ensurePlayableBoard(silent) {
-        if (!hasValidMove()) {
-          shuffleBoard(silent);
-        }
-      }
-
-      function tickFrechdachs() {
-        let count = 0;
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            const cell = grid[r][c];
-            if (cell.type === "TROUBLE") {
-              cell.ttl -= 1;
-              if (cell.ttl <= 0) {
-                cell.type = randomNormalType();
-                cell.special = null;
-                cell.ttl = 0;
-                cell.pop = true;
-              } else {
-                count++;
-              }
-            }
+      function spawnTroublemaker() {
+        var count = 0;
+        var candidates = [];
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            if (state.board[r][c] === "trouble") count++;
+            else candidates.push([r, c]);
           }
         }
-        if (count < 2 && Math.random() < 0.34) {
-          const candidates = [];
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              if (grid[r][c].type !== "TROUBLE" && !grid[r][c].special) candidates.push([r, c]);
-            }
-          }
-          if (candidates.length > 0) {
-            const pick = candidates[Math.floor(Math.random() * candidates.length)];
-            grid[pick[0]][pick[1]] = { type: "TROUBLE", special: null, ttl: 4, pop: true };
-            Sound.evilCackle();
-            setSpeech("TROUBLE", "Frechdachs: Muahaha! Kipferl weg!");
-          }
+        if (count >= 2 || candidates.length === 0) return;
+        if (Math.random() < 0.42) {
+          var pick = candidates[Math.floor(Math.random() * candidates.length)];
+          state.board[pick[0]][pick[1]] = "trouble";
+          setSpeech("trouble");
         }
       }
 
       function triggerSnowballGag() {
-        const targets = [];
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (grid[r][c].type === "TROUBLE") targets.push({ r: r, c: c });
+        var troubles = [];
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            if (state.board[r][c] === "trouble") troubles.push([r, c]);
           }
         }
-        const fxLayer = $("fx-layer");
-        const ball = document.createElement("div");
-        ball.className = "snowball-fx";
-        ball.innerHTML = PROP_SVGS.SNOWBALL;
-        ball.style.left = "8%";
-        ball.style.top = "6%";
-        fxLayer.appendChild(ball);
-
-        const target = targets.length > 0 ? targets[Math.floor(Math.random() * targets.length)] : { r: 3, c: 3 };
-        requestAnimationFrame(function () {
-          ball.style.left = ((target.c + 0.5) / COLS) * 100 + "%";
-          ball.style.top = ((target.r + 0.5) / ROWS) * 100 + "%";
-        });
-
+        if (troubles.length === 0) return;
+        var target = troubles[0];
+        var sb = document.createElement("div");
+        sb.className = "snowball-fx";
+        sb.textContent = "❄️";
+        $("fxLayer").appendChild(sb);
         setTimeout(function () {
-          if (ball.parentNode) ball.parentNode.removeChild(ball);
-          spawnCartoonParticles(target.r, target.c, ["❄️", "💫", "⭐", "💥"], 8);
-          if (grid[target.r][target.c].type === "TROUBLE") {
-            Sound.cartoonBoing();
-            triggerShake();
-            launchCatapultVillain(target.r, target.c, "PLATSCH! ❄️");
-            grid[target.r][target.c] = { type: randomNormalType(), special: null, ttl: 0, pop: true };
-            addPoints(75, target.r, target.c, "SCHNEEBALL +75!", "#38bdf8");
-            setSpeech("GABI", "Gabi: Volltreffer! Platsch!");
-            renderBoard();
-            ensurePlayableBoard(false);
-          } else {
-            spawnIngameCallout(target.r, target.c, "SCHNEE +30! ❄️", "linear-gradient(135deg, #38bdf8, #bae6fd)");
-            addPoints(30, target.r, target.c, "SCHNEE +30!", "#38bdf8");
-          }
-        }, 430);
-      }
-
-      function activateMegaBlitz() {
-        if (busy || turboCharge < 100) return;
-        busy = true;
-        turboCharge = 0;
-        turnTimeLeft = TURN_SECONDS;
-        updateHUD();
-        updateTimerUI();
-
-        Sound.bassExplosion();
-        triggerShake();
-        setSpeech("GABI", "Gabi: MEGA-BLITZ ZÜNDUNG!");
-        spawnIngameCallout(3, 3, "MEGA-BOOM! ⚡", "linear-gradient(135deg, #fde047, #ec4899)");
-        spawnCartoonParticles(3, 3, ["⚡", "🎊", "🌟", "🎄", "💥"], 12);
-
-        const fxLayer = $("fx-layer");
-        const wave = document.createElement("div");
-        wave.className = "shockwave-fx";
-        fxLayer.appendChild(wave);
-        setTimeout(function () {
-          if (wave.parentNode) wave.parentNode.removeChild(wave);
-        }, 580);
-
-        spawnLaserFX(3, 3);
-
-        const toClear = new Set();
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (grid[r][c].type === "TROUBLE" || r === 3 || c === 3) {
-              toClear.add(r + "," + c);
-            }
-          }
-        }
-        for (let k = 0; k < 6; k++) {
-          toClear.add(Math.floor(Math.random() * ROWS) + "," + Math.floor(Math.random() * COLS));
-        }
-
-        toClear.forEach(function (key) {
-          const parts = key.split(",");
-          const rr = Number(parts[0]);
-          const cc = Number(parts[1]);
-          const wasTrouble = grid[rr][cc].type === "TROUBLE";
-          addPoints(wasTrouble ? 60 : 25, rr, cc, wasTrouble ? "WEG +60!" : "+25", "#38bdf8");
-          grid[rr][cc] = null;
-        });
-
-        applyGravityAndRefill();
-        renderBoard();
-        setTimeout(function () {
-          resolveCascades(2, true);
-        }, 180);
-      }
-
-      function applyGravityAndRefill() {
-        for (let c = 0; c < COLS; c++) {
-          let writeR = ROWS - 1;
-          for (let r = ROWS - 1; r >= 0; r--) {
-            if (grid[r][c] !== null) {
-              grid[writeR][c] = grid[r][c];
-              writeR--;
-            }
-          }
-          while (writeR >= 0) {
-            grid[writeR][c] = { type: randomNormalType(), special: null, ttl: 0, pop: true };
-            writeR--;
-          }
-        }
-      }
-
-      function trySwap(r1, c1, r2, c2) {
-        if (busy) return;
-        if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
-
-        const a = grid[r1][c1];
-        const b = grid[r2][c2];
-
-        if (a.type === "TROUBLE" || b.type === "TROUBLE") {
-          const tr = a.type === "TROUBLE" ? r1 : r2;
-          const tc = a.type === "TROUBLE" ? c1 : c2;
-          Sound.troubleHorn();
-          triggerShake();
-          addPoints(-50, tr, tc, "-50 Pkt!", "#ef4444");
-          setSpeech("TROUBLE", "Frechdachs: Haha! -50 Punkte!");
-          grid[tr][tc] = { type: randomNormalType(), special: null, ttl: 0, pop: true };
-          selected = null;
+          if (sb.parentNode) sb.parentNode.removeChild(sb);
+          state.board[target[0]][target[1]] = randomNormalType();
+          state.score += 75;
+          updateHud();
           renderBoard();
-          ensurePlayableBoard(false);
+          playMatchSound(4);
+          spawnCallout("PLATSCH! +75 PKT. ❄️");
+          setSpeech("jana", "Schneeball-Volltreffer auf den Frechdachs!");
+        }, 620);
+      }
+
+      function resolveCascade(combo) {
+        var res = findMatches();
+        if (res.count === 0) {
+          state.busy = false;
+          if (!hasValidMove()) {
+            setTimeout(function () { shuffleBoard(false); }, 250);
+          }
+          checkLevelOrGameOver();
           return;
         }
 
-        grid[r1][c1] = b;
-        grid[r2][c2] = a;
-        selected = null;
+        renderBoard(res.map);
+        playMatchSound(combo);
 
-        if ((a.type === "GABI" && b.type === "JANA") || (a.type === "JANA" && b.type === "GABI")) {
-          busy = true;
-          movesLeft = Math.max(0, movesLeft - 1);
-          turnTimeLeft = TURN_SECONDS;
-          validMovesCount++;
-          if (gluhweinMoves > 0) gluhweinMoves--;
+        var mult = (res.hasGabi || res.hasJana) ? 2 : 1;
+        var pts = res.count * 25 * combo * mult;
+        state.score += pts;
+        state.turbo = Math.min(100, state.turbo + res.count * 6);
+        updateHud();
 
-          Sound.magicSparkle();
+        if (res.longest >= 4) {
           triggerShake();
-          spawnLaserFX(r1, c1);
-          addTurbo(35);
+          spawnCallout("⚡ REIHEN-BLAST! +" + pts);
+        } else if (combo >= 2) {
+          spawnCallout(combo + "x KOMBO! +" + pts);
+        } else if (mult === 2) {
+          spawnCallout("2x STAR-BONUS! +" + pts);
+        }
 
-          const troubleHitsPos = [];
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              if (grid[r][c].type === "TROUBLE") {
-                troubleHitsPos.push({ r: r, c: c });
-                grid[r][c] = { type: randomNormalType(), special: null, ttl: 0, pop: true };
+        if (res.hasGabi) setSpeech("gabi");
+        else if (res.hasJana) setSpeech("jana");
+
+        setTimeout(function () {
+          /* Entfernen & Nachrutschen */
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            var colItems = [];
+            for (var r = BOARD_SIZE - 1; r >= 0; r--) {
+              if (!res.map[r + "," + c]) {
+                colItems.push(state.board[r][c]);
+              }
+            }
+            while (colItems.length < BOARD_SIZE) {
+              colItems.push(randomNormalType());
+            }
+            for (var rr = BOARD_SIZE - 1, idx = 0; rr >= 0; rr--, idx++) {
+              state.board[rr][c] = colItems[idx];
+            }
+          }
+          renderBoard();
+          setTimeout(function () {
+            resolveCascade(combo + 1);
+          }, 150);
+        }, 210);
+      }
+
+      function attemptSwap(r1, c1, r2, c2) {
+        if (state.busy) return;
+        var t1 = state.board[r1][c1];
+        var t2 = state.board[r2][c2];
+
+        if (t1 === "trouble" || t2 === "trouble") {
+          state.score = Math.max(0, state.score - 50);
+          updateHud();
+          playBadSound();
+          triggerShake();
+          spawnCallout("FALLE! -50 PKT.");
+          setSpeech("trouble");
+          state.selected = null;
+          renderBoard();
+          return;
+        }
+
+        resetTurnTimer();
+        state.selected = null;
+
+        /* Spezialtausch: Gabi <-> Jana Dreamteam */
+        if ((t1 === "gabi" && t2 === "jana") || (t1 === "jana" && t2 === "gabi")) {
+          state.busy = true;
+          state.moves -= 1;
+          state.turnCount += 1;
+          var cleared = 0;
+          for (var r = 0; r < BOARD_SIZE; r++) {
+            for (var c = 0; c < BOARD_SIZE; c++) {
+              if (state.board[r][c] === "trouble") {
+                state.board[r][c] = randomNormalType();
+                cleared++;
               }
             }
           }
-          triggerDreamteamAnimation(troubleHitsPos);
-          addPoints(150, r1, c1, "DREAMTEAM +150!", "#fde047");
-          setSpeech("JANA", "Jana: Dreamteam-Attacke!");
+          state.board[r1][c1] = randomNormalType();
+          state.board[r2][c2] = randomNormalType();
+          state.score += 150 + cleared * 40;
+          state.turbo = Math.min(100, state.turbo + 35);
+          updateHud();
           renderBoard();
+          playMatchSound(5);
+          triggerShake();
+          spawnCallout("💖 DREAMTEAM! +150 PKT.");
+          setSpeech("gabi", "Dreamteam-Power! Alle Frechdachse vertrieben!");
           setTimeout(function () {
-            resolveCascades(1, true);
+            resolveCascade(2);
           }, 220);
           return;
         }
 
-        const ch
+        /* Normaler Tausch */
+        state.board[r1][c1] = t2;
+        state.board[r2][c2] = t1;
+        var check = findMatches();
+        if (check.count === 0) {
+          /* Ungültiger Tausch -> zurück */
+          state.board[r1][c1] = t1;
+          state.board[r2][c2] = t2;
+          playBadSound();
+          renderBoard();
+          return;
+        }
+
+        state.busy = true;
+        state.moves -= 1;
+        state.turnCount += 1;
+        updateHud();
+
+        if (state.turnCount % 4 === 0) {
+          triggerSnowballGag();
+        } else {
+          spawnTroublemaker();
+        }
+
+        resolveCascade(1);
+      }
+
+      function useTurboBlitz() {
+        if (state.busy || state.turbo < 100) return;
+        state.busy = true;
+        state.turbo = 0;
+        resetTurnTimer();
+        var popMap = {};
+        var mid = 3;
+        for (var i = 0; i < BOARD_SIZE; i++) {
+          popMap[mid + "," + i] = true;
+          popMap[i + "," + mid] = true;
+        }
+        for (var r = 0; r < BOARD_SIZE; r++) {
+          for (var c = 0; c < BOARD_SIZE; c++) {
+            if (state.board[r][c] === "trouble") popMap[r + "," + c] = true;
+          }
+        }
+        renderBoard(popMap);
+        playMatchSound(6);
+        triggerShake();
+        state.score += 200;
+        updateHud();
+        spawnCallout("⚡ MEGA-BLITZ! +200 PKT.");
+        setSpeech("jana", "Laser-Zuckerstange aktiviert!");
+
+        setTimeout(function () {
+          for (var col = 0; col < BOARD_SIZE; col++) {
+            var keep = [];
+            for (var row = BOARD_SIZE - 1; row >= 0; row--) {
+              if (!popMap[row + "," + col]) keep.push(state.board[row][col]);
+            }
+            while (keep.length < BOARD_SIZE) keep.push(randomNormalType());
+            for (var rr = BOARD_SIZE - 1, idx = 0; rr >= 0; rr--, idx++) {
+              state.board[rr][col] = keep[idx];
+            }
+          }
+          renderBoard();
+          resolveCascade(2);
+        }, 240);
+      }
+
+      /* Level-Ende & Zwischensequenzen */
+      function checkLevelOrGameOver() {
+        if (state.score >= state.target) {
+          var moveBonus = state.moves * 20;
+          state.score += moveBonus;
+          updateHud();
+          openCutscene(moveBonus);
+          return;
+        }
+        if (state.moves <= 0) {
+          openGameOver();
+        }
+      }
+
+      function openCutscene(moveBonus) {
+        stopTurnTimerLoop();
+        state.csIndex = (state.level - 1) % CUTSCENES.length;
+        state.csStep = 0;
+        $("csTitle").textContent = "Level " + state.level + " geschafft! (+" + moveBonus + " Züge-Bonus)";
+        $("csSvgGabi").innerHTML = SVGS.gabi;
+        $("csSvgJana").innerHTML = SVGS.jana;
+        $("csSvgTrouble").innerHTML = SVGS.trouble;
+        $("modalCutscene").classList.add("active");
+        renderCutsceneStep();
+      }
+
+      function renderCutsceneStep() {
+        var ep = CUTSCENES[state.csIndex];
+        var step = ep.steps[state.csStep];
+        $("csStepBadge").textContent = "Szene " + (state.csStep + 1) + "/" + ep.steps.length;
+        $("csComicWord").textContent = step.word;
+        $("csSpeaker").textContent = step.speaker;
+        $("csLine").textContent = step.line;
+
+        $("csActorGabi").className = "actor " + (step.gabi || "");
+        $("csActorJana").className = "actor " + (step.jana || "");
+        $("csActorTrouble").className = "actor villian " + (step.trouble || "");
+
+        $("csBtnNext").textContent = (state.csStep === ep.steps.length - 1) ? "Nächstes Level 🚀" : "Weiter 👉";
+
+        if (state.csTimer) clearTimeout(state.csTimer);
+        state.csTimer = setTimeout(function () {
+          advanceCutscene();
+        }, 4000);
+      }
+
+      function advanceCutscene() {
+        if (state.csTimer) clearTimeout(state.csTimer);
+        var ep = CUTSCENES[state.csIndex];
+        if (state.csStep + 1 < ep.steps.length) {
+          state.csStep += 1;
+          playTone(520, "triangle", 0.12, 0.07);
+          renderCutsceneStep();
+        } else {
+          finishCutsceneAndNextLevel();
+        }
+      }
+
+      function finishCutsceneAndNextLevel() {
+        if (state.csTimer) clearTimeout(state.csTimer);
+        $("modalCutscene").classList.remove("active");
+        state.level += 1;
+        state.target = state.score + 550 + state.level * 150;
+        state.moves = Math.max(16, 23 - Math.floor(state.level / 2));
+        state.selected = null;
+        state.busy = false;
+        initBoard();
+        renderBoard();
+        updateHud();
+        setSpeech("gabi", "Level " + state.level + " startet! Viel Glück!");
+        startTurnTimerLoop();
+      }
+
+      /* Game Over & Top-10 Highscore */
+      function renderHighscoreList(containerId) {
+        var list = getHighscores();
+        var box = $(containerId);
+        box.innerHTML = "";
+        for (var i = 0; i < list.length; i++) {
+          var row = document.createElement("div");
+          row.className = "hs-row" + (i === 0 ? " top1" : "");
+          row.innerHTML = "<span>#" + (i + 1) + " &nbsp; " + list[i].name + "</span><span>" + list[i].score + " Pkt.</span>";
+          box.appendChild(row);
+        }
+      }
+
+      function openGameOver() {
+        stopTurnTimerLoop();
+        $("goLevel").textContent = state.level;
+        $("goScore").textContent = state.score + " Pkt.";
+
+        var list = getHighscores();
+        var qualifies = state.score > 0 && (list.length < 10 || state.score > list[list.length - 1].score);
+        var hsBox = $("newHighscoreBox");
+        if (qualifies) {
+          hsBox.style.display = "flex";
+          $("hsNameInput").value = "";
+        } else {
+          hsBox.style.display = "none";
+        }
+
+        renderHighscoreList("goHighscoreList");
+        $("modalGameOver").classList.add("active");
+      }
+
+      function handleSaveHighscore() {
+        var raw = ($("hsNameInput").value || "").toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g, "").slice(0, 4);
+        if (!raw) raw = "XMAS";
+        var list = getHighscores();
+        list.push({ name: raw, score: state.score });
+        list.sort(function (a, b) { return b.score - a.score; });
+        saveHighscores(list.slice(0, 10));
+        $("newHighscoreBox").style.display = "none";
+        renderHighscoreList("goHighscoreList");
+        playMatchSound(4);
+      }
+
+      /* Spiel starten */
+      function startNewGame() {
+        state.level = 1;
+        state.score = 0;
+        state.target = 600;
+        state.moves = 22;
+        state.turnCount = 0;
+        state.turbo = 0;
+        state.selected = null;
+        state.busy = false;
+        $("modalGameOver").classList.remove("active");
+        $("modalCutscene").classList.remove("active");
+        showScreen("screenGame");
+        initBoard();
+        renderBoard();
+        updateHud();
+        setSpeech("gabi", "Frohes Fest! Wische 3 gleiche Steine!");
+        startTurnTimerLoop();
+      }
+
+      /* Touch- & Klick-Steuerung auf dem Brett */
+      var touchStartCell = null;
+      var touchStartX = 0;
+      var touchStartY = 0;
+
+      function handleTileTap(r, c) {
+        if (state.busy) return;
+        var type = state.board[r][c];
+        if (type === "trouble") {
+          state.score = Math.max(0, state.score - 50);
+          updateHud();
+          playBadSound();
+          triggerShake();
+          spawnCallout("AUTSCH! -50 PKT.");
+          setSpeech("trouble");
+          state.selected = null;
+          renderBoard();
+          return;
+        }
+
+        if (!state.selected) {
+          state.selected = { r: r, c: c };
+          playTone(580, "sine", 0.08, 0.05);
+          renderBoard();
+          return;
+        }
+
+        var sr = state.selected.r;
+        var sc = state.selected.c;
+        if (sr === r && sc === c) {
+          state.selected = null;
+          renderBoard();
+          return;
+        }
+
+        var dist = Math.abs(sr - r) + Math.abs(sc - c);
+        if (dist === 1) {
+          attemptSwap(sr, sc, r, c);
+        } else {
+          state.selected = { r: r, c: c };
+          playTone(580, "sine", 0.08, 0.05);
+          renderBoard();
+        }
+      }
+
+      function setupBoardEvents() {
+        var grid = $("boardGrid");
+
+        grid.addEventListener("pointerdown", function (e) {
+          var tile = e.target.closest(".tile");
+          if (!tile) return;
+          touchStartCell = {
+            r: parseInt(tile.getAttribute("data-r"), 10),
+            c: parseInt(tile.getAttribute("data-c"), 10)
+          };
+          touchStartX = e.clientX;
+          touchStartY = e.clientY;
+        });
+
+        grid.addEventListener("pointerup", function (e) {
+          if (!touchStartCell) return;
+          var dx = e.clientX - touchStartX;
+          var dy = e.clientY - touchStartY;
+          var r = touchStartCell.r;
+          var c = touchStartCell.c;
+          touchStartCell = null;
+
+          if (Math.max(Math.abs(dx), Math.abs(dy)) > 22) {
+            var nr = r;
+            var nc = c;
+            if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1;
+            else nr += dy > 0 ? 1 : -1;
+            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+              attemptSwap(r, c, nr, nc);
+            }
+          } else {
+            handleTileTap(r, c);
+          }
+        });
+      }
+
+      /* Schneeflocken erzeugen */
+      function initSnow() {
+        var box = $("snowContainer");
+        var flakes = ["❄", "❅", "❆", "✦"];
+        for (var i = 0; i < 18; i++) {
+          var el = document.createElement("div");
+          el.className = "snowflake";
+          el.textContent = flakes[i % flakes.length];
+          el.style.left = (Math.random() * 100) + "%";
+          el.style.animationDuration = (5 + Math.random() * 6) + "s";
+          el.style.animationDelay = (-Math.random() * 8) + "s";
+          el.style.fontSize = (10 + Math.random() * 10) + "px";
+          box.appendChild(el);
+        }
+      }
+
+      /* Initialisierung beim Laden */
+      function boot() {
+        $("avatarStartGabi").innerHTML = SVGS.gabi;
+        $("avatarStartJana").innerHTML = SVGS.jana;
+        $("avatarStartTrouble").innerHTML = SVGS.trouble;
+
+        initSnow();
+        setupBoardEvents();
+
+        $("btnStartGame").addEventListener("click", startNewGame);
+        $("btnPlayAgain").addEventListener("click", startNewGame);
+
+        $("btnOpenHighscores").addEventListener("click", function () {
+          renderHighscoreList("startHighscoreList");
+          $("modalHighscores").classList.add("active");
+        });
+        $("btnCloseHighscores").addEventListener("click", function () {
+          $("modalHighscores").classList.remove("active");
+        });
+
+        $("btnTurbo").addEventListener("click", useTurboBlitz);
+        $("btnShuffleManual").addEventListener("click", function () {
+          if (!state.busy) shuffleBoard(false);
+        });
+        $("btnSoundToggle").addEventListener("click", function () {
+          state.soundOn = !state.soundOn;
+          $("btnSoundToggle").textContent = state.soundOn ? "🔊 Ton: An" : "🔇 Ton: Aus";
+        });
+        $("btnQuitGame").addEventListener("click", function () {
+          stopTurnTimerLoop();
+          showScreen("screenStart");
+        });
+        $("btnGoMenu").addEventListener("click", function () {
+          $("modalGameOver").classList.remove("active");
+          showScreen("screenStart");
+        });
+
+        $("csBtnNext").addEventListener("click", advanceCutscene);
+        $("csBtnSkip").addEventListener("click", finishCutsceneAndNextLevel);
+        $("btnSaveScore").addEventListener("click", handleSaveHighscore);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
