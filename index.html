@@ -1,0 +1,2357 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Gabi &amp; Janas Weihnachts-Chaos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b132b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100dvh;
+      touch-action: none;
+    }
+
+    /* Minimalistisches 4-Buchstaben-Eingabefeld nur für neuen Top-10-Highscore */
+    #hs-name-input {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 48px;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      text-align: center;
+      text-transform: uppercase;
+      color: #fef08a;
+      background: #1e293b;
+      border: 3px solid #facc15;
+      border-radius: 14px;
+      outline: none;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.75);
+      z-index: 20;
+      display: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <input id="hs-name-input" type="text" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="NAME" />
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         1. GLOBALER FEHLERSCHUTZ (DAMIT DIE RENDER-SCHLEIFE NIEMALS ABSTÜRZT)
+         ========================================================================= */
+      let lastErrorMsg = "";
+      window.onerror = function (msg, url, line) {
+        lastErrorMsg = String(msg || "Fehler") + " (Z." + (line || 0) + ")";
+        return true;
+      };
+
+      /* =========================================================================
+         2. CANVAS SETUP & RESPONSIVE SKALIERUNG (DEVICE PIXEL RATIO)
+         ========================================================================= */
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+      const nameInput = document.getElementById("hs-name-input");
+
+      let W = 360;
+      let H = 640;
+      let DPR = 1;
+
+      function resizeCanvas() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+        W = Math.max(280, window.innerWidth || document.documentElement.clientWidth || 360);
+        H = Math.max(480, window.innerHeight || document.documentElement.clientHeight || 640);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", function () {
+        setTimeout(resizeCanvas, 120);
+      });
+      resizeCanvas();
+
+      /* =========================================================================
+         3. WEB AUDIO API SOUNDEFFEKTE (OHNE EXTERNE DATEIEN)
+         ========================================================================= */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume();
+            }
+          } catch (e) {}
+        }
+        tone(freq, type, dur, delay, vol) {
+          if (this.muted) return;
+          try {
+            this.unlock();
+            if (!this.ctx) return;
+            const t0 = this.ctx.currentTime + (delay || 0);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(vol || 0.14, t0);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          } catch (e) {}
+        }
+        swap() {
+          this.tone(330, "sine", 0.09, 0, 0.12);
+          this.tone(440, "sine", 0.09, 0.06, 0.12);
+        }
+        invalid() {
+          this.tone(190, "sawtooth", 0.12, 0, 0.12);
+          this.tone(150, "sawtooth", 0.15, 0.08, 0.12);
+        }
+        match(combo) {
+          const base = 523.25 * Math.pow(1.08, Math.min(combo || 1, 6));
+          this.tone(base, "triangle", 0.14, 0, 0.16);
+          this.tone(base * 1.25, "triangle", 0.16, 0.06, 0.16);
+          this.tone(base * 1.5, "sine", 0.22, 0.12, 0.14);
+        }
+        blast() {
+          this.tone(587, "triangle", 0.12, 0, 0.18);
+          this.tone(784, "triangle", 0.15, 0.06, 0.18);
+          this.tone(1046, "sine", 0.28, 0.12, 0.2);
+        }
+        laugh() {
+          this.tone(290, "sawtooth", 0.09, 0, 0.15);
+          this.tone(240, "sawtooth", 0.09, 0.11, 0.15);
+          this.tone(275, "sawtooth", 0.09, 0.22, 0.15);
+          this.tone(195, "sawtooth", 0.18, 0.33, 0.16);
+        }
+        fanfare() {
+          const notes = [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659];
+          const times = [0, 0.13, 0.26, 0.44, 0.57, 0.7, 0.88, 1.02, 1.16, 1.3, 1.44];
+          for (let i = 0; i < notes.length; i++) {
+            this.tone(notes[i], "triangle", 0.14, times[i], 0.14);
+          }
+        }
+        boing() {
+          this.tone(220, "sine", 0.08, 0, 0.15);
+          this.tone(480, "sine", 0.16, 0.06, 0.15);
+        }
+      }
+      const sfx = new SoundEngine();
+
+      /* =========================================================================
+         4. HIGHSCORE-VERWALTUNG (TOP 10 IN LOCALSTORAGE MIT 4-BUCHSTABEN-KÜRZEL)
+         ========================================================================= */
+      const HS_KEY = "gabi_jana_xmas_top10_v2";
+      const DEFAULT_HS = [
+        { name: "GABI", score: 2600 },
+        { name: "JANA", score: 2250 },
+        { name: "XMAS", score: 1850 },
+        { name: "NIKO", score: 1500 },
+        { name: "RUDI", score: 1200 },
+        { name: "ELFE", score: 950 },
+        { name: "ZIMT", score: 750 },
+        { name: "STERN", score: 600 },
+        { name: "KEKS", score: 450 },
+        { name: "SCHN", score: 300 }
+      ].map(function (item) {
+        return { name: item.name.slice(0, 4), score: item.score };
+      });
+
+      function loadHighscores() {
+        try {
+          const raw = localStorage.getItem(HS_KEY);
+          if (!raw) return DEFAULT_HS.slice();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_HS.slice();
+          return parsed
+            .map(function (e) {
+              return {
+                name: String(e.name || "GAST").toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g, "").slice(0, 4) || "GAST",
+                score: Number(e.score) || 0
+              };
+            })
+            .sort(function (a, b) { return b.score - a.score; })
+            .slice(0, 10);
+        } catch (e) {
+          return DEFAULT_HS.slice();
+        }
+      }
+
+      function saveHighscoreEntry(rawName, finalScore) {
+        const clean = String(rawName || "GAST")
+          .toUpperCase()
+          .replace(/[^A-ZÄÖÜ0-9]/g, "")
+          .slice(0, 4) || "GAST";
+        const list = loadHighscores();
+        list.push({ name: clean, score: Math.max(0, Math.round(finalScore)) });
+        list.sort(function (a, b) { return b.score - a.score; });
+        const top10 = list.slice(0, 10);
+        try {
+          localStorage.setItem(HS_KEY, JSON.stringify(top10));
+        } catch (e) {}
+        return top10;
+      }
+
+      function qualifiesForTop10(val) {
+        if (val <= 0) return false;
+        const list = loadHighscores();
+        if (list.length < 10) return true;
+        return val > list[list.length - 1].score;
+      }
+
+      /* =========================================================================
+         5. DETAILREICHE CANVAS-2D CHARAKTER-ZEICHNUNGEN (GABI, JANA, FRECHDACHS)
+         ========================================================================= */
+      function drawGabi(c, cx, cy, r) {
+        c.save();
+        c.translate(cx, cy);
+
+        // Hintergrund-Kreis mit warmem Gold-Verlauf
+        const bg = c.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+        bg.addColorStop(0, "#fef9c3");
+        bg.addColorStop(1, "#f59e0b");
+        c.fillStyle = bg;
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+
+        // Clip auf Kreis
+        c.beginPath();
+        c.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        c.clip();
+
+        // Hoher blonder Dutt oben auf dem Kopf
+        const bunGrad = c.createRadialGradient(-r * 0.1, -r * 0.72, r * 0.05, 0, -r * 0.68, r * 0.36);
+        bunGrad.addColorStop(0, "#fef08a");
+        bunGrad.addColorStop(0.6, "#eab308");
+        bunGrad.addColorStop(1, "#a16207");
+        c.fillStyle = bunGrad;
+        c.beginPath();
+        c.arc(0, -r * 0.66, r * 0.31, 0, Math.PI * 2);
+        c.fill();
+        // Haarsträhnen im Dutt
+        c.strokeStyle = "#ca8a04";
+        c.lineWidth = Math.max(1.2, r * 0.03);
+        c.beginPath();
+        c.arc(0, -r * 0.66, r * 0.21, 0.2, Math.PI * 1.3);
+        c.stroke();
+
+        // Dunkelbrauner Strickpullover (Schultern)
+        const sweaterGrad = c.createLinearGradient(0, r * 0.35, 0, r);
+        sweaterGrad.addColorStop(0, "#6b3e26");
+        sweaterGrad.addColorStop(1, "#3e2010");
+        c.fillStyle = sweaterGrad;
+        c.beginPath();
+        c.ellipse(0, r * 0.86, r * 0.72, r * 0.46, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        // Strickmuster-Linien
+        c.strokeStyle = "rgba(255,255,255,0.14)";
+        c.lineWidth = Math.max(1, r * 0.025);
+        for (let sx = -r * 0.45; sx <= r * 0.45; sx += r * 0.18) {
+          c.beginPath();
+          c.moveTo(sx, r * 0.5);
+          c.lineTo(sx, r * 0.95);
+          c.stroke();
+        }
+
+        // Hals
+        c.fillStyle = "#f5c29b";
+        c.fillRect(-r * 0.14, r * 0.28, r * 0.28, r * 0.25);
+
+        // Blonde Haare seitlich & Pony
+        const hairGrad = c.createLinearGradient(0, -r * 0.55, 0, r * 0.25);
+        hairGrad.addColorStop(0, "#fde047");
+        hairGrad.addColorStop(1, "#ca8a04");
+        c.fillStyle = hairGrad;
+        c.beginPath();
+        c.arc(0, -r * 0.1, r * 0.52, Math.PI * 0.92, Math.PI * 2.08);
+        c.fill();
+
+        // Gesicht
+        const skinGrad = c.createRadialGradient(-r * 0.12, -r * 0.12, r * 0.08, 0, -r * 0.04, r * 0.48);
+        skinGrad.addColorStop(0, "#ffe4d0");
+        skinGrad.addColorStop(1, "#f3b892");
+        c.fillStyle = skinGrad;
+        c.beginPath();
+        c.ellipse(0, -r * 0.03, r * 0.43, r * 0.46, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Blonder Seitenscheitel / Pony
+        c.fillStyle = hairGrad;
+        c.beginPath();
+        c.moveTo(-r * 0.45, -r * 0.08);
+        c.quadraticCurveTo(-r * 0.1, -r * 0.36, r * 0.12, -r * 0.52);
+        c.quadraticCurveTo(-r * 0.35, -r * 0.55, -r * 0.45, -r * 0.08);
+        c.fill();
+        c.beginPath();
+        c.moveTo(r * 0.45, -r * 0.08);
+        c.quadraticCurveTo(r * 0.14, -r * 0.34, r * 0.02, -r * 0.52);
+        c.quadraticCurveTo(r * 0.38, -r * 0.52, r * 0.45, -r * 0.08);
+        c.fill();
+
+        // Rosige Wangen
+        c.fillStyle = "rgba(244, 114, 182, 0.35)";
+        c.beginPath();
+        c.ellipse(-r * 0.25, r * 0.08, r * 0.1, r * 0.06, 0, 0, Math.PI * 2);
+        c.ellipse(r * 0.25, r * 0.08, r * 0.1, r * 0.06, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Große blaue Augen
+        const eyeOffsets = [-r * 0.18, r * 0.18];
+        for (let i = 0; i < 2; i++) {
+          const ex = eyeOffsets[i];
+          const ey = -r * 0.04;
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.ellipse(ex, ey, r * 0.11, r * 0.09, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#0284c7";
+          c.beginPath();
+          c.arc(ex, ey, r * 0.068, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#0f172a";
+          c.beginPath();
+          c.arc(ex, ey, r * 0.036, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(ex - r * 0.024, ey - r * 0.024, r * 0.02, 0, Math.PI * 2);
+          c.fill();
+
+          // Augenbraue
+          c.strokeStyle = "#a16207";
+          c.lineWidth = Math.max(1.5, r * 0.035);
+          c.beginPath();
+          c.arc(ex, ey - r * 0.06, r * 0.11, Math.PI * 1.15, Math.PI * 1.85);
+          c.stroke();
+        }
+
+        // Freundliches Lächeln
+        c.strokeStyle = "#be185d";
+        c.lineWidth = Math.max(1.8, r * 0.045);
+        c.lineCap = "round";
+        c.beginPath();
+        c.arc(0, r * 0.13, r * 0.15, 0.18 * Math.PI, 0.82 * Math.PI);
+        c.stroke();
+
+        c.restore();
+
+        // Goldener Rahmen
+        c.strokeStyle = "#fef08a";
+        c.lineWidth = Math.max(2, r * 0.07);
+        c.beginPath();
+        c.arc(cx, cy, r - c.lineWidth * 0.5, 0, Math.PI * 2);
+        c.stroke();
+      }
+
+      function drawJana(c, cx, cy, r) {
+        c.save();
+        c.translate(cx, cy);
+
+        // Hintergrund-Kreis mit leuchtendem Korall-Rot-Verlauf
+        const bg = c.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+        bg.addColorStop(0, "#ffe4e6");
+        bg.addColorStop(1, "#e11d48");
+        c.fillStyle = bg;
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        c.clip();
+
+        // Lange leuchtend kupferrote Haare hinten
+        const copperGrad = c.createLinearGradient(-r * 0.6, -r * 0.6, r * 0.6, r * 0.8);
+        copperGrad.addColorStop(0, "#fb923c");
+        copperGrad.addColorStop(0.5, "#ea580c");
+        copperGrad.addColorStop(1, "#9a3412");
+        c.fillStyle = copperGrad;
+        c.beginPath();
+        c.ellipse(0, r * 0.08, r * 0.68, r * 0.78, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Rot-schwarz kariertes Holzfällerhemd über dunkelblauem Top
+        c.fillStyle = "#b91c1c";
+        c.beginPath();
+        c.ellipse(0, r * 0.86, r * 0.72, r * 0.45, 0, Math.PI, Math.PI * 2);
+        c.fill();
+
+        // Karo-Streifen
+        c.fillStyle = "rgba(15, 23, 42, 0.55)";
+        c.fillRect(-r * 0.55, r * 0.54, r * 0.16, r * 0.45);
+        c.fillRect(r * 0.39, r * 0.54, r * 0.16, r * 0.45);
+        c.fillRect(-r * 0.65, r * 0.68, r * 1.3, r * 0.12);
+
+        // Dunkelblaues Top in der Mitte
+        c.fillStyle = "#1e3a8a";
+        c.beginPath();
+        c.moveTo(-r * 0.22, r * 0.48);
+        c.lineTo(r * 0.22, r * 0.48);
+        c.lineTo(r * 0.16, r * 0.98);
+        c.lineTo(-r * 0.16, r * 0.98);
+        c.closePath();
+        c.fill();
+
+        // Hals
+        c.fillStyle = "#f5c29b";
+        c.fillRect(-r * 0.13, r * 0.28, r * 0.26, r * 0.24);
+
+        // Gesicht
+        const skinGrad = c.createRadialGradient(-r * 0.1, -r * 0.12, r * 0.08, 0, -r * 0.03, r * 0.46);
+        skinGrad.addColorStop(0, "#ffe4d0");
+        skinGrad.addColorStop(1, "#f3b892");
+        c.fillStyle = skinGrad;
+        c.beginPath();
+        c.ellipse(0, -r * 0.02, r * 0.42, r * 0.45, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Kupferroter Haaransatz + geflochtener Zopf an der Stirn
+        c.fillStyle = copperGrad;
+        c.beginPath();
+        c.arc(0, -r * 0.16, r * 0.48, Math.PI * 1.05, Math.PI * 1.95);
+        c.fill();
+
+        // Geflochtener Zopf (einzelne Glieder über die Stirn)
+        for (let b = -3; b <= 3; b++) {
+          const bx = b * r * 0.11;
+          const by = -r * 0.41 + Math.abs(b) * r * 0.025;
+          c.fillStyle = b % 2 === 0 ? "#f97316" : "#c2410c";
+          c.beginPath();
+          c.ellipse(bx, by, r * 0.085, r * 0.055, b * 0.15, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Rosige Wangen
+        c.fillStyle = "rgba(251, 113, 133, 0.36)";
+        c.beginPath();
+        c.ellipse(-r * 0.24, r * 0.09, r * 0.1, r * 0.06, 0, 0, Math.PI * 2);
+        c.ellipse(r * 0.24, r * 0.09, r * 0.1, r * 0.06, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Große blaue Augen
+        const eyeOffsets = [-r * 0.18, r * 0.18];
+        for (let i = 0; i < 2; i++) {
+          const ex = eyeOffsets[i];
+          const ey = -r * 0.03;
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.ellipse(ex, ey, r * 0.11, r * 0.09, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#0ea5e9";
+          c.beginPath();
+          c.arc(ex, ey, r * 0.068, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#0f172a";
+          c.beginPath();
+          c.arc(ex, ey, r * 0.036, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(ex - r * 0.024, ey - r * 0.024, r * 0.02, 0, Math.PI * 2);
+          c.fill();
+
+          c.strokeStyle = "#9a3412";
+          c.lineWidth = Math.max(1.5, r * 0.035);
+          c.beginPath();
+          c.arc(ex, ey - r * 0.06, r * 0.11, Math.PI * 1.15, Math.PI * 1.85);
+          c.stroke();
+        }
+
+        // Fröhliches Lächeln
+        c.strokeStyle = "#be123c";
+        c.lineWidth = Math.max(1.8, r * 0.045);
+        c.lineCap = "round";
+        c.beginPath();
+        c.arc(0, r * 0.14, r * 0.15, 0.16 * Math.PI, 0.84 * Math.PI);
+        c.stroke();
+
+        c.restore();
+
+        // Rosé-Goldener Rahmen
+        c.strokeStyle = "#fecdd3";
+        c.lineWidth = Math.max(2, r * 0.07);
+        c.beginPath();
+        c.arc(cx, cy, r - c.lineWidth * 0.5, 0, Math.PI * 2);
+        c.stroke();
+      }
+
+      function drawFrechdachs(c, cx, cy, r) {
+        c.save();
+        c.translate(cx, cy);
+
+        // Hintergrund mit Warn-Rot/Anthrazit
+        const bg = c.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+        bg.addColorStop(0, "#475569");
+        bg.addColorStop(1, "#0f172a");
+        c.fillStyle = bg;
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        c.clip();
+
+        // Schwarzer Kapuzenpullover
+        c.fillStyle = "#18181b";
+        c.beginPath();
+        c.ellipse(0, r * 0.88, r * 0.74, r * 0.44, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        // Reißverschluss-Linie
+        c.strokeStyle = "#71717a";
+        c.lineWidth = Math.max(1.5, r * 0.04);
+        c.beginPath();
+        c.moveTo(0, r * 0.5);
+        c.lineTo(0, r * 0.98);
+        c.stroke();
+
+        // Kopf / Gesicht
+        const skinGrad = c.createRadialGradient(-r * 0.1, -r * 0.08, r * 0.08, 0, 0, r * 0.48);
+        skinGrad.addColorStop(0, "#fed7aa");
+        skinGrad.addColorStop(1, "#e0a982");
+        c.fillStyle = skinGrad;
+        c.beginPath();
+        c.ellipse(0, 0, r * 0.44, r * 0.47, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Grau-melierter Vollbart
+        const beardGrad = c.createLinearGradient(0, r * 0.05, 0, r * 0.52);
+        beardGrad.addColorStop(0, "#9ca3af");
+        beardGrad.addColorStop(1, "#4b5563");
+        c.fillStyle = beardGrad;
+        c.beginPath();
+        c.arc(0, r * 0.06, r * 0.44, 0.05 * Math.PI, 0.95 * Math.PI);
+        c.quadraticCurveTo(0, r * 0.22, -r * 0.43, r * 0.08);
+        c.fill();
+
+        // Schnurrbart
+        c.fillStyle = "#d1d5db";
+        c.beginPath();
+        c.ellipse(0, r * 0.13, r * 0.24, r * 0.075, 0, Math.PI, Math.PI * 2);
+        c.fill();
+
+        // Frech grinsender Mund mit weißen Zähnen
+        c.fillStyle = "#7f1d1d";
+        c.beginPath();
+        c.arc(0, r * 0.17, r * 0.18, 0.05 * Math.PI, 0.95 * Math.PI);
+        c.fill();
+        c.fillStyle = "#ffffff";
+        c.fillRect(-r * 0.14, r * 0.17, r * 0.28, r * 0.075);
+
+        // Schwarze Basecap
+        const capGrad = c.createLinearGradient(0, -r * 0.65, 0, -r * 0.15);
+        capGrad.addColorStop(0, "#3f3f46");
+        capGrad.addColorStop(1, "#09090b");
+        c.fillStyle = capGrad;
+        c.beginPath();
+        c.arc(0, -r * 0.18, r * 0.48, Math.PI, Math.PI * 2);
+        c.fill();
+
+        // Cap-Schirm (leicht schräg nach rechts oben)
+        c.fillStyle = "#18181b";
+        c.beginPath();
+        c.ellipse(r * 0.14, -r * 0.22, r * 0.46, r * 0.13, -0.14, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = "#52525b";
+        c.lineWidth = 1.2;
+        c.stroke();
+
+        // Freche Augen & schräge Augenbrauen
+        const eyeOffsets = [-r * 0.17, r * 0.17];
+        for (let i = 0; i < 2; i++) {
+          const ex = eyeOffsets[i];
+          const ey = -r * 0.03;
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.ellipse(ex, ey, r * 0.095, r * 0.075, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#2563eb";
+          c.beginPath();
+          c.arc(ex + r * 0.015, ey, r * 0.045, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#09090b";
+          c.beginPath();
+          c.arc(ex + r * 0.015, ey, r * 0.025, 0, Math.PI * 2);
+          c.fill();
+
+          // Schelmische Augenbraue
+          c.strokeStyle = "#374151";
+          c.lineWidth = Math.max(2, r * 0.045);
+          c.beginPath();
+          if (i === 0) {
+            c.moveTo(ex - r * 0.1, ey - r * 0.11);
+            c.lineTo(ex + r * 0.09, ey - r * 0.07);
+          } else {
+            c.moveTo(ex - r * 0.09, ey - r * 0.07);
+            c.lineTo(ex + r * 0.1, ey - r * 0.13);
+          }
+          c.stroke();
+        }
+
+        c.restore();
+
+        // Roter Gefahren-Rahmen
+        c.strokeStyle = "#ef4444";
+        c.lineWidth = Math.max(2.2, r * 0.08);
+        c.beginPath();
+        c.arc(cx, cy, r - c.lineWidth * 0.5, 0, Math.PI * 2);
+        c.stroke();
+      }
+
+      /* =========================================================================
+         6. WEIHNACHTLICHE SPIELSTEINE (ZUCKERSTANGE, KUGEL, LEBKUCHEN, GESCHENK)
+         ========================================================================= */
+      const TILE_TYPES = ["GABI", "JANA", "CANDY", "BAUBLE", "GINGER", "GIFT"];
+      const ALL_TYPES = ["GABI", "JANA", "CANDY", "BAUBLE", "GINGER", "GIFT", "TROUBLE"];
+
+      function drawTileGraphic(c, type, cx, cy, size, ttl) {
+        const r = size * 0.42;
+        if (type === "GABI") {
+          drawGabi(c, cx, cy, r);
+          return;
+        }
+        if (type === "JANA") {
+          drawJana(c, cx, cy, r);
+          return;
+        }
+        if (type === "TROUBLE") {
+          drawFrechdachs(c, cx, cy, r);
+          // Kleine Countdown-Zahl oben rechts am Frechdachs
+          if (typeof ttl === "number" && ttl > 0) {
+            c.save();
+            c.fillStyle = "#ef4444";
+            c.beginPath();
+            c.arc(cx + r * 0.68, cy - r * 0.68, r * 0.34, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = "#ffffff";
+            c.lineWidth = 1.5;
+            c.stroke();
+            c.fillStyle = "#ffffff";
+            c.font = "900 " + Math.max(10, Math.round(r * 0.42)) + "px system-ui, sans-serif";
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText(String(ttl), cx + r * 0.68, cy - r * 0.66);
+            c.restore();
+          }
+          return;
+        }
+
+        c.save();
+        c.translate(cx, cy);
+
+        if (type === "CANDY") {
+          // Zuckerstange (Candy Cane)
+          c.rotate(-0.35);
+          c.lineCap = "round";
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = r * 0.42;
+          c.beginPath();
+          c.moveTo(-r * 0.08, r * 0.65);
+          c.lineTo(-r * 0.08, -r * 0.25);
+          c.arc(r * 0.22, -r * 0.25, r * 0.3, Math.PI, 0, false);
+          c.stroke();
+
+          c.strokeStyle = "#ef4444";
+          c.lineWidth = r * 0.42;
+          c.setLineDash([r * 0.24, r * 0.24]);
+          c.beginPath();
+          c.moveTo(-r * 0.08, r * 0.65);
+          c.lineTo(-r * 0.08, -r * 0.25);
+          c.arc(r * 0.22, -r * 0.25, r * 0.3, Math.PI, 0, false);
+          c.stroke();
+          c.setLineDash([]);
+        } else if (type === "BAUBLE") {
+          // Christbaumkugel (Smaragdgrün mit Goldstern)
+          c.fillStyle = "#facc15";
+          c.fillRect(-r * 0.16, -r * 0.86, r * 0.32, r * 0.2);
+
+          const grad = c.createRadialGradient(-r * 0.22, -r * 0.18, r * 0.08, 0, r * 0.06, r * 0.76);
+          grad.addColorStop(0, "#6ee7b7");
+          grad.addColorStop(0.55, "#10b981");
+          grad.addColorStop(1, "#065f46");
+          c.fillStyle = grad;
+          c.beginPath();
+          c.arc(0, r * 0.08, r * 0.72, 0, Math.PI * 2);
+          c.fill();
+
+          // Goldener Zierstreifen
+          c.strokeStyle = "#fef08a";
+          c.lineWidth = Math.max(2, r * 0.09);
+          c.beginPath();
+          c.arc(0, r * 0.08, r * 0.7, 0.15 * Math.PI, 0.85 * Math.PI);
+          c.stroke();
+
+          // Glanzpunkt
+          c.fillStyle = "rgba(255,255,255,0.55)";
+          c.beginPath();
+          c.ellipse(-r * 0.25, -r * 0.18, r * 0.14, r * 0.08, -0.5, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === "GINGER") {
+          // Lebkuchenmann
+          const gGrad = c.createRadialGradient(-r * 0.1, -r * 0.1, r * 0.1, 0, 0, r * 0.85);
+          gGrad.addColorStop(0, "#d97706");
+          gGrad.addColorStop(1, "#78350f");
+          c.fillStyle = gGrad;
+
+          // Arme & Beine
+          c.lineCap = "round";
+          c.strokeStyle = "#92400e";
+          c.lineWidth = r * 0.32;
+          c.beginPath();
+          c.moveTo(-r * 0.56, -r * 0.04);
+          c.lineTo(r * 0.56, -r * 0.04);
+          c.moveTo(-r * 0.28, r * 0.32);
+          c.lineTo(-r * 0.36, r * 0.72);
+          c.moveTo(r * 0.28, r * 0.32);
+          c.lineTo(r * 0.36, r * 0.72);
+          c.stroke();
+
+          // Körper & Kopf
+          c.beginPath();
+          c.ellipse(0, r * 0.18, r * 0.32, r * 0.36, 0, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.arc(0, -r * 0.36, r * 0.32, 0, Math.PI * 2);
+          c.fill();
+
+          // Zuckerguss-Augen, Lächeln & Knöpfe
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(-r * 0.11, -r * 0.41, r * 0.055, 0, Math.PI * 2);
+          c.arc(r * 0.11, -r * 0.41, r * 0.055, 0, Math.PI * 2);
+          c.fill();
+
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = Math.max(1.5, r * 0.05);
+          c.beginPath();
+          c.arc(0, -r * 0.31, r * 0.12, 0.15 * Math.PI, 0.85 * Math.PI);
+          c.stroke();
+
+          c.fillStyle = "#ef4444";
+          c.beginPath();
+          c.arc(0, r * 0.06, r * 0.065, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#22c55e";
+          c.beginPath();
+          c.arc(0, r * 0.26, r * 0.065, 0, Math.PI * 2);
+          c.fill();
+        } else if (type === "GIFT") {
+          // Weihnachtsgeschenk (Lila/Blau mit Goldschleife)
+          const boxGrad = c.createLinearGradient(-r * 0.65, -r * 0.45, r * 0.65, r * 0.65);
+          boxGrad.addColorStop(0, "#8b5cf6");
+          boxGrad.addColorStop(1, "#4c1d95");
+          c.fillStyle = boxGrad;
+          roundRect(c, -r * 0.62, -r * 0.38, r * 1.24, r * 1.04, r * 0.16);
+          c.fill();
+
+          // Deckel
+          c.fillStyle = "#7c3aed";
+          roundRect(c, -r * 0.68, -r * 0.52, r * 1.36, r * 0.24, r * 0.1);
+          c.fill();
+
+          // Goldbänder
+          c.fillStyle = "#facc15";
+          c.fillRect(-r * 0.11, -r * 0.52, r * 0.22, r * 1.18);
+          c.fillRect(-r * 0.62, r * 0.04, r * 1.24, r * 0.2);
+
+          // Schleife oben
+          c.strokeStyle = "#fde047";
+          c.lineWidth = Math.max(2, r * 0.09);
+          c.beginPath();
+          c.ellipse(-r * 0.2, -r * 0.64, r * 0.18, r * 0.11, -0.35, 0, Math.PI * 2);
+          c.stroke();
+          c.beginPath();
+          c.ellipse(r * 0.2, -r * 0.64, r * 0.18, r * 0.11, 0.35, 0, Math.PI * 2);
+          c.stroke();
+        }
+
+        c.restore();
+      }
+
+      function roundRect(c, x, y, w, h, rad) {
+        const r = Math.min(rad, w * 0.5, h * 0.5);
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      /* =========================================================================
+         7. SPIELZUSTAND & LOGIK (7x7 MATCH-3, TIMER, DEADLOCK, CUTSCENES)
+         ========================================================================= */
+      const ROWS = 7;
+      const COLS = 7;
+      const TURN_LIMIT = 15.0; // 15 Sekunden pro Zug
+
+      // Zustände: 'START', 'PLAY', 'CUTSCENE', 'GAMEOVER', 'HIGHSCORES'
+      let screen = "START";
+      let prevScreen = "START";
+
+      let grid = []; // grid[r][c] = { type, ttl, yOffset, scale }
+      let score = 0;
+      let level = 1;
+      let targetScore = 900;
+      let movesLeft = 22;
+      let turnTimer = TURN_LIMIT;
+      let busy = false;
+      let selected = null; // { r, c }
+      let isNewRecord = false;
+      let recordSaved = false;
+
+      // Kurze Sprechblase (alle Sprüche max. 28 Zeichen!)
+      let speech = {
+        speaker: "Gabi",
+        avatar: "GABI",
+        text: "Los geht's! Frohes Fest!",
+        color: "#f59e0b",
+        pop: 1
+      };
+
+      function setSpeech(avatar, text) {
+        const clean = String(text || "").slice(0, 28);
+        speech.avatar = avatar;
+        if (avatar === "JANA") {
+          speech.speaker = "Jana";
+          speech.color = "#fb7185";
+        } else if (avatar === "TROUBLE") {
+          speech.speaker = "Frechdachs";
+          speech.color = "#ef4444";
+        } else {
+          speech.speaker = "Gabi";
+          speech.color = "#facc15";
+        }
+        speech.text = clean;
+        speech.pop = 1.15;
+      }
+
+      // Schwebende Punktetexte & Partikel
+      let floatingTexts = [];
+      let particles = [];
+      let snowFlakes = [];
+      for (let i = 0; i < 42; i++) {
+        snowFlakes.push({
+          x: Math.random() * 500,
+          y: Math.random() * 900,
+          r: 1.5 + Math.random() * 2.5,
+          vy: 18 + Math.random() * 32,
+          vx: -10 + Math.random() * 20
+        });
+      }
+
+      // Hitbox-Registry für Canvas-Buttons & Spielfeld
+      let buttons = [];
+      let boardRect = { x: 0, y: 0, size: 300, cell: 42 };
+
+      function randomNormalType() {
+        return TILE_TYPES[Math.floor(Math.random() * TILE_TYPES.length)];
+      }
+
+      function initBoard() {
+        grid = [];
+        for (let r = 0; r < ROWS; r++) {
+          grid[r] = [];
+          for (let c = 0; c < COLS; c++) {
+            let t = randomNormalType();
+            while (
+              (c >= 2 && grid[r][c - 1].type === t && grid[r][c - 2].type === t) ||
+              (r >= 2 && grid[r - 1][c].type === t && grid[r - 2][c].type === t)
+            ) {
+              t = randomNormalType();
+            }
+            grid[r][c] = { type: t, ttl: 0, yOffset: -40 * (ROWS - r), scale: 1 };
+          }
+        }
+        ensurePlayableBoard(true);
+      }
+
+      function startNewGame() {
+        sfx.unlock();
+        score = 0;
+        level = 1;
+        targetScore = 900;
+        movesLeft = 22;
+        turnTimer = TURN_LIMIT;
+        selected = null;
+        busy = false;
+        isNewRecord = false;
+        recordSaved = false;
+        floatingTexts = [];
+        particles = [];
+        nameInput.style.display = "none";
+        nameInput.value = "";
+        initBoard();
+        setSpeech("GABI", "Tausche Steine für Punkte!");
+        screen = "PLAY";
+      }
+
+      function addScore(delta, r, c, label, color) {
+        score = Math.max(0, score + delta);
+        if (typeof r === "number" && typeof c === "number") {
+          const px = boardRect.x + (c + 0.5) * boardRect.cell;
+          const py = boardRect.y + (r + 0.5) * boardRect.cell;
+          floatingTexts.push({
+            x: px,
+            y: py,
+            text: label || (delta >= 0 ? "+" + delta : String(delta)),
+            color: color || (delta >= 0 ? "#fde047" : "#f87171"),
+            life: 1.0
+          });
+        }
+      }
+
+      function spawnBurst(r, c, color) {
+        const px = boardRect.x + (c + 0.5) * boardRect.cell;
+        const py = boardRect.y + (r + 0.5) * boardRect.cell;
+        for (let i = 0; i < 8; i++) {
+          const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+          const spd = 45 + Math.random() * 85;
+          particles.push({
+            x: px,
+            y: py,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 3 + Math.random() * 3,
+            color: color || "#fde047",
+            life: 0.65
+          });
+        }
+      }
+
+      function findMatches() {
+        const matched = new Set();
+        const blastRows = new Set();
+        const blastCols = new Set();
+
+        // Horizontal
+        for (let r = 0; r < ROWS; r++) {
+          let c = 0;
+          while (c < COLS) {
+            const t = grid[r][c].type;
+            if (t === "TROUBLE") {
+              c++;
+              continue;
+            }
+            let len = 1;
+            while (c + len < COLS && grid[r][c + len].type === t) len++;
+            if (len >= 3) {
+              for (let k = 0; k < len; k++) matched.add(r + "," + (c + k));
+              if (len >= 4 && (t === "GABI" || t === "JANA")) {
+                blastRows.add(r);
+              }
+            }
+            c += len;
+          }
+        }
+
+        // Vertikal
+        for (let c = 0; c < COLS; c++) {
+          let r = 0;
+          while (r < ROWS) {
+            const t = grid[r][c].type;
+            if (t === "TROUBLE") {
+              r++;
+              continue;
+            }
+            let len = 1;
+            while (r + len < ROWS && grid[r + len][c].type === t) len++;
+            if (len >= 3) {
+              for (let k = 0; k < len; k++) matched.add((r + k) + "," + c);
+              if (len >= 4 && (t === "GABI" || t === "JANA")) {
+                blastCols.add(c);
+              }
+            }
+            r += len;
+          }
+        }
+
+        return { matched: matched, blastRows: blastRows, blastCols: blastCols };
+      }
+
+      function hasValidMove() {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const dirs = [[0, 1], [1, 0]];
+            for (let d = 0; d < dirs.length; d++) {
+              const nr = r + dirs[d][0];
+              const nc = c + dirs[d][1];
+              if (nr >= ROWS || nc >= COLS) continue;
+              const t1 = grid[r][c].type;
+              const t2 = grid[nr][nc].type;
+              if (t1 === "TROUBLE" || t2 === "TROUBLE") continue;
+              // Dreamteam Gabi <-> Jana ist immer ein gültiger Spezialzug!
+              if ((t1 === "GABI" && t2 === "JANA") || (t1 === "JANA" && t2 === "GABI")) {
+                return true;
+              }
+              // Temporärer Tausch prüfen
+              grid[r][c].type = t2;
+              grid[nr][nc].type = t1;
+              const res = findMatches();
+              grid[r][c].type = t1;
+              grid[nr][nc].type = t2;
+              if (res.matched.size > 0) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function ensurePlayableBoard(silent) {
+        let safety = 0;
+        while (!hasValidMove() && safety < 25) {
+          safety++;
+          const pool = [];
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              pool.push(grid[r][c]);
+            }
+          }
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmpType = pool[i].type;
+            const tmpTtl = pool[i].ttl;
+            pool[i].type = pool[j].type;
+            pool[i].ttl = pool[j].ttl;
+            pool[j].type = tmpType;
+            pool[j].ttl = tmpTtl;
+          }
+          // Sicherstellen, dass kein sofortiges Match beim Mischen entsteht
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (grid[r][c].type === "TROUBLE") continue;
+              while (
+                (c >= 2 && grid[r][c - 1].type === grid[r][c].type && grid[r][c - 2].type === grid[r][c].type) ||
+                (r >= 2 && grid[r - 1][c].type === grid[r][c].type && grid[r - 2][c].type === grid[r][c].type)
+              ) {
+                grid[r][c].type = randomNormalType();
+              }
+            }
+          }
+        }
+        if (safety > 0 && !silent) {
+          sfx.boing();
+          setSpeech("JANA", "Keine Züge – Mische neu!");
+          floatingTexts.push({
+            x: W * 0.5,
+            y: boardRect.y + boardRect.size * 0.5,
+            text: "Keine Züge – Mische neu!",
+            color: "#38bdf8",
+            life: 1.3
+          });
+        }
+      }
+
+      function tickFrechdachs() {
+        // Bestehende Frechdachse herunterzählen (nach 4 Zügen verschwinden sie)
+        let activeCount = 0;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c].type === "TROUBLE") {
+              grid[r][c].ttl -= 1;
+              if (grid[r][c].ttl <= 0) {
+                grid[r][c].type = randomNormalType();
+                grid[r][c].ttl = 0;
+                grid[r][c].scale = 1.25;
+              } else {
+                activeCount++;
+              }
+            }
+          }
+        }
+        // Gelegentlich einen neuen Frechdachs spawnen (max. 2 gleichzeitig)
+        const spawnChance = Math.min(0.45, 0.24 + level * 0.03);
+        if (activeCount < 2 && Math.random() < spawnChance) {
+          const candidates = [];
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (grid[r][c].type !== "TROUBLE") candidates.push([r, c]);
+            }
+          }
+          if (candidates.length > 0) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            grid[pick[0]][pick[1]].type = "TROUBLE";
+            grid[pick[0]][pick[1]].ttl = 4;
+            grid[pick[0]][pick[1]].scale = 1.3;
+            setSpeech("TROUBLE", "Hähä! Pass bloß auf!");
+          }
+        }
+      }
+
+      function handleTileTap(r, c) {
+        if (busy || screen !== "PLAY") return;
+        const cell = grid[r][c];
+        if (!cell) return;
+
+        // Frechdachs direkt angetippt -> -50 Punkte!
+        if (cell.type === "TROUBLE") {
+          sfx.laugh();
+          addScore(-50, r, c, "-50 Pkt!", "#ef4444");
+          spawnBurst(r, c, "#ef4444");
+          setSpeech("TROUBLE", "Hehe! -50 Punkte!");
+          cell.type = randomNormalType();
+          cell.ttl = 0;
+          cell.scale = 1.25;
+          selected = null;
+          ensurePlayableBoard(false);
+          return;
+        }
+
+        if (!selected) {
+          selected = { r: r, c: c };
+          sfx.tone(420, "sine", 0.06, 0, 0.08);
+          return;
+        }
+
+        if (selected.r === r && selected.c === c) {
+          selected = null;
+          return;
+        }
+
+        const dr = Math.abs(selected.r - r);
+        const dc = Math.abs(selected.c - c);
+        if (dr + dc === 1) {
+          const from = selected;
+          selected = null;
+          attemptSwap(from.r, from.c, r, c);
+        } else {
+          selected = { r: r, c: c };
+          sfx.tone(420, "sine", 0.06, 0, 0.08);
+        }
+      }
+
+      function attemptSwap(r1, c1, r2, c2) {
+        if (busy || screen !== "PLAY") return;
+        const a = grid[r1][c1];
+        const b = grid[r2][c2];
+        if (!a || !b) return;
+
+        // Wenn einer der beiden der Frechdachs ist
+        if (a.type === "TROUBLE" || b.type === "TROUBLE") {
+          const tr = a.type === "TROUBLE" ? r1 : r2;
+          const tc = a.type === "TROUBLE" ? c1 : c2;
+          sfx.laugh();
+          addScore(-50, tr, tc, "-50 Pkt!", "#ef4444");
+          spawnBurst(tr, tc, "#ef4444");
+          setSpeech("TROUBLE", "Erwischt! -50 Punkte!");
+          grid[tr][tc].type = randomNormalType();
+          grid[tr][tc].ttl = 0;
+          selected = null;
+          return;
+        }
+
+        busy = true;
+        sfx.swap();
+
+        // Tauschen
+        const tmpType = a.type;
+        const tmpTtl = a.ttl;
+        a.type = b.type;
+        a.ttl = b.ttl;
+        b.type = tmpType;
+        b.ttl = tmpTtl;
+
+        // Spezial-Kombo: Gabi <-> Jana direkt getauscht!
+        if ((a.type === "GABI" && b.type === "JANA") || (a.type === "JANA" && b.type === "GABI")) {
+          movesLeft = Math.max(0, movesLeft - 1);
+          turnTimer = TURN_LIMIT;
+          sfx.blast();
+
+          let banished = 0;
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (grid[r][c].type === "TROUBLE") {
+                banished++;
+                spawnBurst(r, c, "#facc15");
+                grid[r][c].type = randomNormalType();
+                grid[r][c].ttl = 0;
+              }
+            }
+          }
+          spawnBurst(r1, c1, "#facc15");
+          spawnBurst(r2, c2, "#fb7185");
+          addScore(150, r1, c1, "DREAMTEAM +150!", "#fde047");
+          setSpeech("JANA", banished > 0 ? "Frechdachs vertrieben! +150" : "Jana & Gabi Power! +150");
+
+          setTimeout(function () {
+            resolveCascades(1, true);
+          }, 220);
+          return;
+        }
+
+        const check = findMatches();
+        if (check.matched.size === 0) {
+          // Ungültiger Zug -> zurücktauschen
+          setTimeout(function () {
+            sfx.invalid();
+            const revType = a.type;
+            const revTtl = a.ttl;
+            a.type = b.type;
+            a.ttl = b.ttl;
+            b.type = revType;
+            b.ttl = revTtl;
+            busy = false;
+          }, 190);
+          return;
+        }
+
+        // Gültiger Zug!
+        movesLeft = Math.max(0, movesLeft - 1);
+        turnTimer = TURN_LIMIT;
+        setTimeout(function () {
+          resolveCascades(1, false);
+        }, 170);
+      }
+
+      function resolveCascades(combo, skipFrechdachsTick) {
+        const res = findMatches();
+        if (res.matched.size === 0) {
+          if (!skipFrechdachsTick) {
+            tickFrechdachs();
+          }
+          ensurePlayableBoard(false);
+          busy = false;
+          checkLevelOrGameOver();
+          return;
+        }
+
+        // Blast-Reihen und -Spalten durch 4er-Match von Gabi oder Jana hinzufügen
+        const toRemove = new Set(res.matched);
+        let hadBlast = false;
+        res.blastRows.forEach(function (br) {
+          hadBlast = true;
+          for (let c = 0; c < COLS; c++) toRemove.add(br + "," + c);
+        });
+        res.blastCols.forEach(function (bc) {
+          hadBlast = true;
+          for (let r = 0; r < ROWS; r++) toRemove.add(r + "," + bc);
+        });
+
+        if (hadBlast) {
+          sfx.blast();
+          setSpeech("GABI", "Super-Blast! Reihe weg!");
+        } else {
+          sfx.match(combo);
+        }
+
+        let gabiCount = 0;
+        let janaCount = 0;
+        let troubleHit = 0;
+
+        toRemove.forEach(function (key) {
+          const parts = key.split(",");
+          const r = Number(parts[0]);
+          const c = Number(parts[1]);
+          const tile = grid[r][c];
+          if (!tile) return;
+
+          if (tile.type === "TROUBLE") {
+            troubleHit++;
+            addScore(-50, r, c, "-50 Pkt!", "#ef4444");
+            spawnBurst(r, c, "#ef4444");
+          } else if (tile.type === "GABI") {
+            gabiCount++;
+            addScore(20 * combo, r, c, "+" + (20 * combo), "#fde047");
+            spawnBurst(r, c, "#facc15");
+          } else if (tile.type === "JANA") {
+            janaCount++;
+            addScore(20 * combo, r, c, "+" + (20 * combo), "#fda4af");
+            spawnBurst(r, c, "#fb7185");
+          } else {
+            addScore(10 * combo, r, c, "+" + (10 * combo), "#6ee7b7");
+            spawnBurst(r, c, "#34d399");
+          }
+          grid[r][c] = null;
+        });
+
+        if (troubleHit > 0) {
+          sfx.laugh();
+          setSpeech("TROUBLE", "Autsch! -50 Punkte!");
+        } else if (!hadBlast) {
+          if (gabiCount > 0 && gabiCount >= janaCount) {
+            const lines = ["Doppelte Punkte! Juhu!", "Weihnachts-Power! ✨", "Super Zug! Weiter so!"];
+            setSpeech("GABI", lines[Math.floor(Math.random() * lines.length)]);
+          } else if (janaCount > 0) {
+            const lines = ["Jana-Bonus! Doppelpunkt!", "Plätzchen-Alarm! 🍪", "Klasse kombiniert!"];
+            setSpeech("JANA", lines[Math.floor(Math.random() * lines.length)]);
+          } else if (combo >= 2) {
+            setSpeech("GABI", "Mega-Kombo x" + combo + "! 🔥");
+          }
+        }
+
+        // Steine nach unten fallen lassen & oben neu auffüllen
+        setTimeout(function () {
+          for (let c = 0; c < COLS; c++) {
+            let writeRow = ROWS - 1;
+            for (let r = ROWS - 1; r >= 0; r--) {
+              if (grid[r][c] !== null) {
+                const moved = grid[r][c];
+                if (writeRow !== r) {
+                  moved.yOffset = (r - writeRow) * boardRect.cell;
+                  grid[writeRow][c] = moved;
+                  grid[r][c] = null;
+                }
+                writeRow--;
+              }
+            }
+            for (let r = writeRow; r >= 0; r--) {
+              grid[r][c] = {
+                type: randomNormalType(),
+                ttl: 0,
+                yOffset: -(writeRow - r + 2) * boardRect.cell,
+                scale: 1
+              };
+            }
+          }
+
+          setTimeout(function () {
+            resolveCascades(combo + 1, skipFrechdachsTick);
+          }, 210);
+        }, 170);
+      }
+
+      /* =========================================================================
+         8. LEVEL-ZWISCHENSEQUENZEN (4 LUSTIGE ANIMIERTE EPISODEN AUF DEM CANVAS)
+         ========================================================================= */
+      const EPISODES = [
+        {
+          title: "🍪 Der Glühwein-Unfall",
+          proj: "❄️",
+          steps: [
+            { speaker: "Frechdachs", color: "#ef4444", text: "Hähä! Der Plätzchenteller ist mein!", proj: false, runaway: false },
+            { speaker: "Gabi & Jana", color: "#facc15", text: "Nix da! Schneeball-Salve los!", proj: true, runaway: false },
+            { speaker: "Frechdachs", color: "#ef4444", text: "Brrr! Kalt im Nacken! Bin weg!", proj: false, runaway: true }
+          ]
+        },
+        {
+          title: "🦌 Das Rentier-Chaos",
+          proj: "🔴",
+          steps: [
+            { speaker: "Jana", color: "#fb7185", text: "Dem Frechdachs fehlt noch Deko!", proj: false, runaway: false },
+            { speaker: "Frechdachs", color: "#ef4444", text: "Warum leuchtet meine Nase rot?!", proj: true, runaway: false },
+            { speaker: "Gabi", color: "#facc15", text: "Rudolf zieht jetzt den Schlitten!", proj: false, runaway: true }
+          ]
+        },
+        {
+          title: "🤧 Die Zimt-Katastrophe",
+          proj: "💨",
+          steps: [
+            { speaker: "Frechdachs", color: "#ef4444", text: "Mmmh, lecker Zimtsterne...", proj: false, runaway: false },
+            { speaker: "Frechdachs", color: "#ef4444", text: "Haa... HATSCHI! Puderzucker!", proj: true, runaway: false },
+            { speaker: "Jana", color: "#fb7185", text: "Haha! Jetzt bist du ein Schneemann!", proj: false, runaway: true }
+          ]
+        },
+        {
+          title: "🎁 Geschenke-Salat",
+          proj: "🎁",
+          steps: [
+            { speaker: "Gabi", color: "#facc15", text: "Alle Geschenke sind verpackt!", proj: false, runaway: false },
+            { speaker: "Frechdachs", color: "#ef4444", text: "Alles meins! ... Ups, zu schwer!", proj: true, runaway: false },
+            { speaker: "Gabi & Jana", color: "#facc15", text: "Frohes Fest! Ab ins nächste Level!", proj: false, runaway: true }
+          ]
+        }
+      ];
+
+      let cutscene = {
+        completedLevel: 1,
+        bonusPoints: 0,
+        episode: EPISODES[0],
+        stepIndex: 0,
+        stepTimer: 0
+      };
+
+      function checkLevelOrGameOver() {
+        if (score >= targetScore) {
+          const completed = level;
+          const bonus = movesLeft * 20;
+          if (bonus > 0) score += bonus;
+
+          level += 1;
+          targetScore = Math.round(score + 850 + level * 200);
+          movesLeft = 22 + Math.min(level, 6);
+          turnTimer = TURN_LIMIT;
+
+          cutscene.completedLevel = completed;
+          cutscene.bonusPoints = bonus;
+          cutscene.episode = EPISODES[(completed - 1) % EPISODES.length];
+          cutscene.stepIndex = 0;
+          cutscene.stepTimer = 0;
+
+          sfx.fanfare();
+          screen = "CUTSCENE";
+          return;
+        }
+
+        if (movesLeft <= 0) {
+          sfx.laugh();
+          isNewRecord = qualifiesForTop10(score);
+          recordSaved = false;
+          screen = "GAMEOVER";
+          if (isNewRecord) {
+            nameInput.style.display = "block";
+            nameInput.value = "";
+            setTimeout(function () {
+              try { nameInput.focus(); } catch (e) {}
+            }, 80);
+          }
+        }
+      }
+
+      function advanceCutsceneStep() {
+        if (cutscene.stepIndex < cutscene.episode.steps.length - 1) {
+          cutscene.stepIndex++;
+          cutscene.stepTimer = 0;
+          sfx.boing();
+        } else {
+          finishCutscene();
+        }
+      }
+
+      function finishCutscene() {
+        turnTimer = TURN_LIMIT;
+        setSpeech("GABI", "Level " + level + "! Ziel: " + targetScore);
+        screen = "PLAY";
+      }
+
+      /* =========================================================================
+         9. UPDATE-SCHLEIFE (TIMER, SCHNEE, ANIMATIONEN)
+         ========================================================================= */
+      let lastTs = performance.now();
+      let animClock = 0;
+
+      function update(dt) {
+        animClock += dt;
+
+        // Schneeflocken bewegen
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          f.y += f.vy * dt;
+          f.x += f.vx * dt;
+          if (f.y > H + 10) {
+            f.y = -10;
+            f.x = Math.random() * W;
+          }
+          if (f.x < -10) f.x = W + 10;
+          if (f.x > W + 10) f.x = -10;
+        }
+
+        // Schwebende Punktetexte
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 36 * dt;
+          ft.life -= dt * 0.9;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Partikel
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 140 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Sprechblasen-Pop zurückfedern
+        if (speech.pop > 1) {
+          speech.pop = Math.max(1, speech.pop - dt * 1.4);
+        }
+
+        // Spielsteine Fall- & Skalierungs-Animation glätten
+        if (grid.length === ROWS) {
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              const t = grid[r][c];
+              if (!t) continue;
+              if (Math.abs(t.yOffset) > 0.5) {
+                t.yOffset *= Math.pow(0.0015, dt);
+              } else {
+                t.yOffset = 0;
+              }
+              if (Math.abs(t.scale - 1) > 0.01) {
+                t.scale += (1 - t.scale) * Math.min(1, dt * 12);
+              } else {
+                t.scale = 1;
+              }
+            }
+          }
+        }
+
+        // 15-Sekunden-Zug-Timer im aktiven Spiel
+        if (screen === "PLAY" && !busy) {
+          turnTimer -= dt;
+          if (turnTimer <= 0) {
+            turnTimer = TURN_LIMIT;
+            sfx.laugh();
+            addScore(-25, 3, 3, "Zeit um! -25", "#ef4444");
+            setSpeech("TROUBLE", "Schlafmütze! -25 Pkt!");
+          }
+        }
+
+        // Automatischer Dialog-Fortschritt in der Level-Zwischensequenz
+        if (screen === "CUTSCENE") {
+          cutscene.stepTimer += dt;
+          if (cutscene.stepTimer >= 2.3 && cutscene.stepIndex < cutscene.episode.steps.length - 1) {
+            cutscene.stepIndex++;
+            cutscene.stepTimer = 0;
+            sfx.boing();
+          }
+        }
+      }
+
+      /* =========================================================================
+         10. RENDER-SCHLEIFE (ALLE SCREENS DIREKT AUF DEM CANVAS)
+         ========================================================================= */
+      function drawButton(id, x, y, w, h, label, bgTop, bgBot, textColor, borderColor) {
+        buttons.push({ id: id, x: x, y: y, w: w, h: h });
+        ctx.save();
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, bgTop);
+        grad.addColorStop(1, bgBot);
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, w, h, 14);
+        ctx.fill();
+
+        if (borderColor) {
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = textColor || "#ffffff";
+        ctx.font = "900 " + Math.max(13, Math.min(17, Math.round(h * 0.36))) + "px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, x + w * 0.5, y + h * 0.52);
+        ctx.restore();
+      }
+
+      function renderBackground() {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, "#09152b");
+        bgGrad.addColorStop(0.5, "#172554");
+        bgGrad.addColorStop(1, "#3b0712");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Schneeflocken
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function renderStartScreen() {
+        const cx = W * 0.5;
+        const cardW = Math.min(W - 28, 390);
+        const cardX = cx - cardW * 0.5;
+
+        // Deko-Banner oben
+        ctx.fillStyle = "#facc15";
+        ctx.font = "900 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🎄 WEIHNACHTS-EDITION 🎄", cx, Math.max(36, H * 0.065));
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 " + Math.min(28, Math.round(cardW * 0.074)) + "px system-ui, sans-serif";
+        ctx.fillText("Gabi & Janas", cx, Math.max(68, H * 0.115));
+        ctx.fillStyle = "#fde047";
+        ctx.fillText("Weihnachts-Chaos", cx, Math.max(98, H * 0.16));
+
+        // 3 Charakter-Porträts nebeneinander
+        const avY = Math.max(168, H * 0.275);
+        const avR = Math.min(44, cardW * 0.115);
+        const gap = Math.min(112, cardW * 0.31);
+
+        drawGabi(ctx, cx - gap, avY, avR);
+        drawJana(ctx, cx, avY - 8, avR * 1.05);
+        drawFrechdachs(ctx, cx + gap, avY, avR);
+
+        ctx.font = "900 12px system-ui, sans-serif";
+        ctx.fillStyle = "#fef08a";
+        ctx.fillText("Gabi (2x Pkt)", cx - gap, avY + avR + 16);
+        ctx.fillStyle = "#fecdd3";
+        ctx.fillText("Jana (2x Pkt)", cx, avY + avR + 16);
+        ctx.fillStyle = "#fca5a5";
+        ctx.fillText("Frechdachs (-50)", cx + gap, avY + avR + 16);
+
+        // Info-Karte
+        const boxY = avY + avR + 34;
+        const boxH = Math.min(175, H * 0.27);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.45)";
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, cardX, boxY, cardW, boxH, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        const rules = [
+          "✨ 3 gleiche Steine tauschen & abräumen",
+          "🌟 Gabi & Jana = doppelte Punkte + Blast",
+          "🤝 Gabi + Jana tauschen = +150 Bonus",
+          "😈 Frechdachs nicht antippen (-50 Pkt!)",
+          "⏱️ Max. 15 Sek. pro Zug (-25 Pkt Strafe)"
+        ];
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 " + Math.min(13, Math.round(cardW * 0.036)) + "px system-ui, sans-serif";
+        ctx.textAlign = "left";
+        const lineStep = boxH / (rules.length + 0.8);
+        for (let i = 0; i < rules.length; i++) {
+          ctx.fillText(rules[i], cardX + 16, boxY + lineStep * (i + 0.9));
+        }
+
+        // Buttons unten
+        const btnY1 = boxY + boxH + 18;
+        drawButton("BTN_START", cardX, btnY1, cardW, 52, "🎄 SPIEL STARTEN", "#ef4444", "#b91c1c", "#ffffff", "#fca5a5");
+
+        const btnY2 = btnY1 + 64;
+        drawButton("BTN_HS_OPEN", cardX, btnY2, cardW, 44, "🏆 TOP 10 HIGHSCORES", "#f59e0b", "#b45309", "#0f172a", "#fef08a");
+
+        // Sound-Button oben rechts
+        drawButton("BTN_MUTE", W - 52, 12, 40, 36, sfx.muted ? "🔇" : "🔊", "#1e293b", "#0f172a", "#ffffff", "#475569");
+      }
+
+      function renderPlayScreen() {
+        const padX = 12;
+        const topY = 10;
+
+        // 1. Obere HUD-Leiste (Punkte, Level/Ziel, Züge, Mute/Menu)
+        const hudH = 48;
+        const rightControlsW = 86;
+        const statsW = W - padX * 2 - rightControlsW - 6;
+        const boxW = (statsW - 10) / 3;
+
+        const statItems = [
+          { label: "PUNKTE", val: String(score), color: "#fde047" },
+          { label: "LVL " + level + " ZIEL", val: String(targetScore), color: "#6ee7b7" },
+          { label: "ZÜGE", val: String(movesLeft), color: movesLeft <= 5 ? "#f87171" : "#ffffff" }
+        ];
+
+        for (let i = 0; i < 3; i++) {
+          const bx = padX + i * (boxW + 5);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+          ctx.lineWidth = 1;
+          roundRect(ctx, bx, topY, boxW, hudH, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "800 9.5px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(statItems[i].label, bx + boxW * 0.5, topY + 15);
+
+          ctx.fillStyle = statItems[i].color;
+          ctx.font = "900 16px system-ui, sans-serif";
+          ctx.fillText(statItems[i].val, bx + boxW * 0.5, topY + 35);
+        }
+
+        // Mute & Highscore Icons oben rechts
+        const ctrlX = padX + statsW + 6;
+        drawButton("BTN_MUTE", ctrlX, topY, 40, hudH, sfx.muted ? "🔇" : "🔊", "#1e293b", "#0f172a", "#ffffff", "#475569");
+        drawButton("BTN_HS_OPEN", ctrlX + 44, topY, 40, hudH, "🏆", "#1e293b", "#0f172a", "#facc15", "#475569");
+
+        // 2. 15-Sekunden-Zug-Timer Balken
+        const timerY = topY + hudH + 7;
+        const timerH = 18;
+        const barW = W - padX * 2;
+        const ratio = Math.max(0, Math.min(1, turnTimer / TURN_LIMIT));
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        roundRect(ctx, padX, timerY, barW, timerH, 9);
+        ctx.fill();
+
+        const barColor = turnTimer > 7 ? "#22c55e" : turnTimer > 3.5 ? "#f59e0b" : "#ef4444";
+        ctx.fillStyle = barColor;
+        if (ratio > 0.02) {
+          roundRect(ctx, padX + 2, timerY + 2, (barW - 4) * ratio, timerH - 4, 7);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("⏱️ Zug-Zeit: " + Math.ceil(turnTimer) + "s", W * 0.5, timerY + timerH * 0.52);
+
+        // 3. Sprechblase (garantiert komplett lesbar, max. 28 Zeichen)
+        const speechY = timerY + timerH + 8;
+        const speechH = 54;
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        ctx.strokeStyle = speech.color;
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, padX, speechY, barW, speechH, 15);
+        ctx.fill();
+        ctx.stroke();
+
+        // Avatar links in der Sprechblase
+        const avR = 20;
+        const avCx = padX + 28;
+        const avCy = speechY + speechH * 0.5;
+        if (speech.avatar === "JANA") drawJana(ctx, avCx, avCy, avR);
+        else if (speech.avatar === "TROUBLE") drawFrechdachs(ctx, avCx, avCy, avR);
+        else drawGabi(ctx, avCx, avCy, avR);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = speech.avatar === "TROUBLE" ? "#dc2626" : speech.avatar === "JANA" ? "#be123c" : "#b45309";
+        ctx.font = "900 11px system-ui, sans-serif";
+        ctx.fillText(speech.speaker.toUpperCase(), padX + 56, speechY + 20);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 " + Math.min(15, Math.round(barW * 0.042)) + "px system-ui, sans-serif";
+        ctx.fillText(speech.text, padX + 56, speechY + 41);
+        ctx.restore();
+
+        // 4. 7x7 Match-3 Spielfeld perfekt zentriert
+        const footerH = 46;
+        const availTop = speechY + speechH + 10;
+        const availH = H - availTop - footerH - 10;
+        const availW = W - padX * 2;
+        const boardSize = Math.max(220, Math.min(availW, availH, 430));
+        const boardX = (W - boardSize) * 0.5;
+        const boardY = availTop + (availH - boardSize) * 0.5;
+        const cell = boardSize / COLS;
+
+        boardRect = { x: boardX, y: boardY, size: boardSize, cell: cell };
+
+        // Spielfeld-Rahmen
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+        ctx.lineWidth = 3;
+        roundRect(ctx, boardX - 5, boardY - 5, boardSize + 10, boardSize + 10, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Schachbrett-Zellen
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cx = boardX + c * cell;
+            const cy = boardY + r * cell;
+            ctx.fillStyle = (r + c) % 2 === 0 ? "rgba(30, 41, 59, 0.72)" : "rgba(51, 65, 85, 0.52)";
+            roundRect(ctx, cx + 2, cy + 2, cell - 4, cell - 4, 8);
+            ctx.fill();
+
+            if (selected && selected.r === r && selected.c === c) {
+              ctx.strokeStyle = "#facc15";
+              ctx.lineWidth = 3;
+              roundRect(ctx, cx + 2, cy + 2, cell - 4, cell - 4, 8);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Spielsteine zeichnen
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const tile = grid[r] && grid[r][c];
+            if (!tile) continue;
+            const tx = boardX + (c + 0.5) * cell;
+            const ty = boardY + (r + 0.5) * cell + tile.yOffset;
+            const pulse =
+              selected && selected.r === r && selected.c === c
+                ? 1.08 + Math.sin(animClock * 9) * 0.05
+                : tile.scale;
+
+            ctx.save();
+            ctx.translate(tx, ty);
+            ctx.scale(pulse, pulse);
+            drawTileGraphic(ctx, tile.type, 0, 0, cell, tile.ttl);
+            ctx.restore();
+          }
+        }
+
+        // 5. Untere Aktionsleiste (Neu mischen / Hauptmenü)
+        const footY = H - footerH - 4;
+        const halfW = (barW - 8) * 0.5;
+        drawButton("BTN_SHUFFLE", padX, footY, halfW, 38, "🔀 Mischen", "#334155", "#1e293b", "#e2e8f0", "#64748b");
+        drawButton("BTN_MENU", padX + halfW + 8, footY, halfW, 38, "🏠 Menü", "#334155", "#1e293b", "#e2e8f0", "#64748b");
+      }
+
+      function renderCutsceneScreen() {
+        const cx = W * 0.5;
+        const cardW = Math.min(W - 24, 390);
+        const cardX = cx - cardW * 0.5;
+        const cardY = Math.max(18, H * 0.06);
+        const cardH = Math.min(H - 36, 540);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3;
+        roundRect(ctx, cardX, cardY, cardW, cardH, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        // Level-Badge & Überspringen
+        ctx.fillStyle = "#facc15";
+        ctx.font = "900 13px system-ui, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("🎉 LEVEL " + cutscene.completedLevel + " GESCHAFFT!", cardX + 18, cardY + 30);
+
+        drawButton("BTN_CUTSCENE_SKIP", cardX + cardW - 108, cardY + 12, 92, 28, "Skip ⏭", "#334155", "#1e293b", "#cbd5e1", "#64748b");
+
+        // Episodentitel
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 20px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cutscene.episode.title, cx, cardY + 64);
+
+        // Weihnachts-Bühne
+        const stageX = cardX + 16;
+        const stageY = cardY + 80;
+        const stageW = cardW - 32;
+        const stageH = Math.min(185, cardH * 0.36);
+
+        const stGrad = ctx.createLinearGradient(0, stageY, 0, stageY + stageH);
+        stGrad.addColorStop(0, "#1d4ed8");
+        stGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = stGrad;
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.5)";
+        ctx.lineWidth = 2;
+        roundRect(ctx, stageX, stageY, stageW, stageH, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Schneeboden auf der Bühne
+        ctx.fillStyle = "#f8fafc";
+        roundRect(ctx, stageX + 2, stageY + stageH - 26, stageW - 4, 24, 10);
+        ctx.fill();
+
+        // Deko oben auf der Bühne
+        ctx.font = "20px system-ui, sans-serif";
+        ctx.fillText("🎄        ✨        🎅", cx, stageY + 28);
+
+        const step = cutscene.episode.steps[cutscene.stepIndex];
+        const hopGabi = Math.abs(Math.sin(animClock * 6)) * 12;
+        const hopJana = Math.abs(Math.sin(animClock * 6 + 1.2)) * 12;
+        const wobbleTrouble = Math.sin(animClock * 10) * 6;
+        const runOffset = step.runaway ? Math.min(140, cutscene.stepTimer * 95) : 0;
+
+        const rAv = Math.min(34, stageW * 0.11);
+        const baseAvY = stageY + stageH - 24 - rAv;
+
+        drawGabi(ctx, stageX + stageW * 0.2, baseAvY - hopGabi, rAv);
+        drawJana(ctx, stageX + stageW * 0.42, baseAvY - hopJana, rAv);
+
+        if (runOffset < 125) {
+          drawFrechdachs(ctx, stageX + stageW * 0.74 + runOffset, baseAvY - Math.abs(wobbleTrouble), rAv);
+        }
+
+        // Fliegendes Projektil (Schneeball / Zimtwolke / Geschenk)
+        if (step.proj && cutscene.episode.proj) {
+          const prog = (animClock * 1.4) % 1;
+          const px = stageX + stageW * (0.35 + prog * 0.42);
+          const py = baseAvY - 12 - Math.sin(prog * Math.PI) * 28;
+          ctx.font = "26px system-ui, sans-serif";
+          ctx.fillText(cutscene.episode.proj, px, py);
+        }
+
+        // Dialog-Box
+        const dlgY = stageY + stageH + 14;
+        const dlgH = 82;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = step.color;
+        ctx.lineWidth = 3;
+        roundRect(ctx, stageX, dlgY, stageW, dlgH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = step.color === "#facc15" ? "#b45309" : step.color;
+        ctx.font = "900 12px system-ui, sans-serif";
+        ctx.fillText(step.speaker.toUpperCase(), stageX + 14, dlgY + 22);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 14.5px system-ui, sans-serif";
+        ctx.fillText(step.text, stageX + 14, dlgY + 47);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(
+          "Tippen für nächsten Satz (" + (cutscene.stepIndex + 1) + "/" + cutscene.episode.steps.length + ")",
+          stageX + stageW - 14,
+          dlgY + 70
+        );
+        buttons.push({ id: "BTN_CUTSCENE_TAP", x: stageX, y: dlgY, w: stageW, h: dlgH });
+
+        // Bonus-Anzeige
+        const bonY = dlgY + dlgH + 12;
+        ctx.fillStyle = "rgba(16, 185, 129, 0.2)";
+        roundRect(ctx, stageX, bonY, stageW, 34, 12);
+        ctx.fill();
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "900 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          cutscene.bonusPoints > 0
+            ? "🎁 Restzüge-Bonus: +" + cutscene.bonusPoints + " Punkte!"
+            : "🎄 Neues Ziel: " + targetScore + " Punkte!",
+          cx,
+          bonY + 21
+        );
+
+        // Weiter-Button
+        drawButton(
+          "BTN_CUTSCENE_NEXT",
+          stageX,
+          cardY + cardH - 62,
+          stageW,
+          48,
+          "▶ WEITER ZU LEVEL " + level,
+          "#22c55e",
+          "#15803d",
+          "#ffffff",
+          "#86efac"
+        );
+      }
+
+      function renderGameOverScreen() {
+        const cx = W * 0.5;
+        const cardW = Math.min(W - 28, 380);
+        const cardX = cx - cardW * 0.5;
+        const cardY = Math.max(24, H * 0.08);
+        const cardH = Math.min(H - 48, 490);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.strokeStyle = isNewRecord ? "#facc15" : "#ef4444";
+        ctx.lineWidth = 3;
+        roundRect(ctx, cardX, cardY, cardW, cardH, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        drawFrechdachs(ctx, cx, cardY + 54, 34);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 24px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Keine Züge mehr!", cx, cardY + 112);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 32px system-ui, sans-serif";
+        ctx.fillText(score + " Pkt", cx, cardY + 150);
+
+        if (isNewRecord && !recordSaved) {
+          ctx.fillStyle = "#4ade80";
+          ctx.font = "900 14px system-ui, sans-serif";
+          ctx.fillText("🏆 NEUER TOP-10 HIGHSCORE!", cx, cardY + 182);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 12px system-ui, sans-serif";
+          ctx.fillText("Kürzel eingeben (max. 4 Buchstaben):", cx, cardY + 204);
+
+          // HTML-Input exakt auf der freien Fläche positionieren
+          const inputTop = cardY + 240;
+          nameInput.style.display = "block";
+          nameInput.style.top = inputTop + "px";
+
+          drawButton(
+            "BTN_SAVE_HS",
+            cardX + 20,
+            cardY + 282,
+            cardW - 40,
+            46,
+            "💾 HIGHSCORE SPEICHERN",
+            "#f59e0b",
+            "#b45309",
+            "#0f172a",
+            "#fef08a"
+          );
+        } else {
+          nameInput.style.display = "none";
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 14px system-ui, sans-serif";
+          ctx.fillText(
+            recordSaved ? "✅ Highscore gespeichert!" : "Der Frechdachs lacht sich ins Fäustchen!",
+            cx,
+            cardY + 200
+          );
+        }
+
+        drawButton(
+          "BTN_RESTART",
+          cardX + 20,
+          cardY + cardH - 116,
+          cardW - 40,
+          46,
+          "🔄 NOCHMAL SPIELEN",
+          "#ef4444",
+          "#b91c1c",
+          "#ffffff",
+          "#fca5a5"
+        );
+
+        drawButton(
+          "BTN_HS_OPEN",
+          cardX + 20,
+          cardY + cardH - 60,
+          cardW - 40,
+          44,
+          "🏆 TOP 10 ANSEHEN",
+          "#334155",
+          "#1e293b",
+          "#fde047",
+          "#64748b"
+        );
+      }
+
+      function renderHighscoreScreen() {
+        nameInput.style.display = "none";
+        const cx = W * 0.5;
+        const cardW = Math.min(W - 24, 390);
+        const cardX = cx - cardW * 0.5;
+        const cardY = Math.max(16, H * 0.04);
+        const cardH = Math.min(H - 32, 580);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3;
+        roundRect(ctx, cardX, cardY, cardW, cardH, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 20px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🏆 TOP 10 HIGHSCORES", cx, cardY + 34);
+
+        const list = loadHighscores();
+        const listTop = cardY + 52;
+        const listH = cardH - 120;
+        const rowH = listH / 10;
+
+        for (let i = 0; i < 10; i++) {
+          const item = list[i] || { name: "----", score: 0 };
+          const ry = listTop + i * rowH;
+
+          ctx.fillStyle = i === 0 ? "rgba(245, 158, 11, 0.25)" : i % 2 === 0 ? "rgba(30, 41, 59, 0.75)" : "rgba(30, 41, 59, 0.45)";
+          roundRect(ctx, cardX + 16, ry + 2, cardW - 32, rowH - 4, 8);
+          ctx.fill();
+
+          const rankLabel = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + ".";
+          ctx.textAlign = "left";
+          ctx.fillStyle = i < 3 ? "#fde047" : "#94a3b8";
+          ctx.font = "900 13px system-ui, sans-serif";
+          ctx.fillText(rankLabel, cardX + 26, ry + rowH * 0.64);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 14px monospace, system-ui, sans-serif";
+          ctx.fillText(item.name, cardX + 64, ry + rowH * 0.64);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#6ee7b7";
+          ctx.font = "900 14px system-ui, sans-serif";
+          ctx.fillText(item.score + " Pkt", cardX + cardW - 26, ry + rowH * 0.64);
+        }
+
+        drawButton(
+          "BTN_HS_BACK",
+          cardX + 16,
+          cardY + cardH - 58,
+          cardW - 32,
+          44,
+          "◀ ZURÜCK",
+          "#f59e0b",
+          "#b45309",
+          "#0f172a",
+          "#fef08a"
+        );
+      }
+
+      function render() {
+        buttons = [];
+        renderBackground();
+
+        if (screen === "START") renderStartScreen();
+        else if (screen === "PLAY") renderPlayScreen();
+        else if (screen === "CUTSCENE") renderCutsceneScreen();
+        else if (screen === "GAMEOVER") renderGameOverScreen();
+        else if (screen === "HIGHSCORES") renderHighscoreScreen();
+
+        // Partikel & schwebende Punktetexte immer obenauf
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.globalAlpha = Math.max(0, p.life * 1.4);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < floatingTexts.length; i++) {
+          const ft = floatingTexts[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+          ctx.font = "900 16px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        if (lastErrorMsg) {
+          ctx.fillStyle = "rgba(220,38,38,0.85)";
+          ctx.fillRect(0, H - 20, W, 20);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(lastErrorMsg, W * 0.5, H - 6);
+        }
+      }
+
+      function loop(now) {
+        try {
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+          lastTs = now;
+          update(dt);
+          render();
+        } catch (err) {
+          lastErrorMsg = String(err && err.message ? err.message : err);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================================
+         11. UNIVERSELLE TOUCH-, POINTER- & MAUS-STEUERUNG (OHNE VERZÖGERUNG)
+         ========================================================================= */
+      let dragStart = null; // { x, y, r, c, moved }
+      let lastInputTime = 0;
+
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        let clientX = 0;
+        let clientY = 0;
+        if (e.touches && e.touches.length > 0) {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        } else if (e.changedTouches && e.changedTouches.length > 0) {
+          clientX = e.changedTouches[0].clientX;
+          clientY = e.changedTouches[0].clientY;
+        } else {
+          clientX = e.clientX;
+          clientY = e.clientY;
+        }
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function handleButtonClick(btnId) {
+        sfx.unlock();
+        if (btnId === "BTN_START" || btnId === "BTN_RESTART") {
+          startNewGame();
+        } else if (btnId === "BTN_MUTE") {
+          sfx.muted = !sfx.muted;
+        } else if (btnId === "BTN_HS_OPEN") {
+          prevScreen = screen;
+          screen = "HIGHSCORES";
+        } else if (btnId === "BTN_HS_BACK") {
+          screen = prevScreen === "HIGHSCORES" ? "START" : prevScreen;
+          if (screen === "GAMEOVER" && isNewRecord && !recordSaved) {
+            nameInput.style.display = "block";
+          }
+        } else if (btnId === "BTN_SHUFFLE") {
+          if (!busy && screen === "PLAY") {
+            ensurePlayableBoard(true);
+            // Bewusstes Mischen durch den Spieler mischt alle freien Steine neu
+            const pool = [];
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                pool.push({ type: grid[r][c].type, ttl: grid[r][c].ttl });
+              }
+            }
+            for (let i = pool.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = pool[i];
+              pool[i] = pool[j];
+              pool[j] = tmp;
+            }
+            let idx = 0;
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                grid[r][c].type = pool[idx].type;
+                grid[r][c].ttl = pool[idx].ttl;
+                grid[r][c].scale = 1.18;
+                idx++;
+              }
+            }
+            ensurePlayableBoard(true);
+            sfx.boing();
+            setSpeech("GABI", "Frisch gemischt! Weiter!");
+          }
+        } else if (btnId === "BTN_MENU") {
+          screen = "START";
+        } else if (btnId === "BTN_CUTSCENE_TAP") {
+          advanceCutsceneStep();
+        } else if (btnId === "BTN_CUTSCENE_NEXT" || btnId === "BTN_CUTSCENE_SKIP") {
+          finishCutscene();
+        } else if (btnId === "BTN_SAVE_HS") {
+          saveHighscoreEntry(nameInput.value, score);
+          recordSaved = true;
+          nameInput.style.display = "none";
+          prevScreen = "GAMEOVER";
+          screen = "HIGHSCORES";
+        }
+      }
+
+      function onInputDown(e) {
+        if (e.target === nameInput) return;
+        if (e.cancelable) e.preventDefault();
+
+        const now = performance.now();
+        // Doppelauslösung zwischen touchstart und mousedown verhindern
+        if (e.type === "mousedown" && now - lastInputTime < 350) return;
+        lastInputTime = now;
+
+        const pt = getCanvasCoords(e);
+
+        // Prüfen, ob ein Button getroffen wurde
+        for (let i = buttons.length - 1; i >= 0; i--) {
+          const b = buttons[i];
+          if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+            handleButtonClick(b.id);
+            dragStart = null;
+            return;
+          }
+        }
+
+        // Spielfeld-Berührung im PLAY-Screen
+        if (screen === "PLAY" && !busy) {
+          if (
+            pt.x >= boardRect.x &&
+            pt.x <= boardRect.x + boardRect.size &&
+            pt.y >= boardRect.y &&
+            pt.y <= boardRect.y + boardRect.size
+          ) {
+            const c = Math.floor((pt.x - boardRect.x) / boardRect.cell);
+            const r = Math.floor((pt.y - boardRect.y) / boardRect.cell);
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+              dragStart = { x: pt.x, y: pt.y, r: r, c: c, swiped: false };
+            }
+          }
+        }
+      }
+
+      function onInputMove(e) {
+        if (!dragStart || dragStart.swiped || screen !== "PLAY" || busy) return;
+        if (e.cancelable) e.preventDefault();
+
+        const pt = getCanvasCoords(e);
+        const dx = pt.x - dragStart.x;
+        const dy = pt.y - dragStart.y;
+        const threshold = Math.max(18, boardRect.cell * 0.34);
+
+        if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+          dragStart.swiped = true;
+          let targetR = dragStart.r;
+          let targetC = dragStart.c;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            targetC += dx > 0 ? 1 : -1;
+          } else {
+            targetR += dy > 0 ? 1 : -1;
+          }
+          if (targetR >= 0 && targetR < ROWS && targetC >= 0 && targetC < COLS) {
+            selected = null;
+            attemptSwap(dragStart.r, dragStart.c, targetR, targetC);
+          }
+        }
+      }
+
+      function onInputUp(e) {
+        if (!dragStart) return;
+        if (e.cancelable) e.preventDefault();
+        if (!dragStart.swiped && screen === "PLAY" && !busy) {
+          handleTileTap(dragStart.r, dragStart.c);
+        }
+        dragStart = null;
+      }
+
+      // Pointer-, Touch- und Mouse-Events registrieren
+      if (window.PointerEvent) {
+        canvas.addEventListener("pointerdown", onInputDown, { passive: false });
+        canvas.addEventListener("pointermove", onInputMove, { passive: false });
+        canvas.addEventListener("pointerup", onInputUp, { passive: false });
+        canvas.addEventListener("pointercancel", function () { dragStart = null; });
+      } else {
+        canvas.addEventListener("touchstart", onInputDown, { passive: false });
+        canvas.addEventListener("touchmove", onInputMove, { passive: false });
+        canvas.addEventListener("touchend", onInputUp, { passive: false });
+        canvas.addEventListener("mousedown", onInputDown);
+        window.addEventListener("mousemove", onInputMove);
+        window.addEventListener("mouseup", onInputUp);
+      }
+
+      // 4-Buchstaben-Input bereinigen & Enter-Taste unterstützen
+      nameInput.addEventListener("input", function () {
+        this.value = this.value.toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g, "").slice(0, 4);
+      });
+      nameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && screen === "GAMEOVER" && isNewRecord && !recordSaved) {
+          handleButtonClick("BTN_SAVE_HS");
+        }
+      });
+
+      // Start der Render-Schleife
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
+```
